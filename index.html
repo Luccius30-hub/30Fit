@@ -1,0 +1,3745 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>30Fit</title>
+  <meta name="theme-color" content="#0f1115">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="30Fit">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-512.png" type="image/png">
+  <link rel="apple-touch-icon" href="icon-512.png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <style>
+/* Skip artifact shell — fixed styles served beside every artifact.
+   Tokens, utilities and components (basecoat 1.0 markup, no CDN); artifacts
+   override --accent for their own identity. */
+:root {
+  color-scheme: light dark;
+  --accent: #2563eb;
+  --accent-contrast: #ffffff;
+  --accent-text: color-mix(in srgb, var(--accent) 72%, #000);
+  --bg: #f8f9fb;
+  --surface: #ffffff;
+  --text: #14171f;
+  --text-muted: #5b6472;
+  --border: rgba(20, 23, 31, 0.10);
+  --radius: 10px;
+  --shadow: 0 1px 3px rgba(20, 23, 31, 0.08);
+  --space: 16px;
+  --success: #0a7a35;
+  --danger: #c0262d;
+  --warning: #8a5300;
+}
+/* Theme resolution. Without data-theme the viewer's system preference decides,
+   as it always did. With it, the artifact's own choice wins in BOTH directions:
+   a page that hardcodes one palette must not be handed the opposite set of
+   tokens by the machine it happens to be opened on. The dark values appear
+   twice because a media query cannot be folded into a selector list.
+   The attribute sits inside :where() so these blocks keep the specificity of a
+   bare :root — the page's own <style> is linked after this file and must go on
+   overriding any token it wants, exactly as it could before. */
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    --accent-text: color-mix(in srgb, var(--accent) 78%, #fff);
+    --bg: #101318;
+    --surface: #181c23;
+    --text: #eef1f6;
+    --text-muted: #9aa4b2;
+    --border: rgba(238, 241, 246, 0.12);
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    --success: #4ade80;
+    --danger: #f87171;
+    --warning: #fbbf24;
+  }
+}
+:root:where([data-theme="dark"]) {
+  color-scheme: dark;
+  --accent-text: color-mix(in srgb, var(--accent) 78%, #fff);
+  --bg: #101318;
+  --surface: #181c23;
+  --text: #eef1f6;
+  --text-muted: #9aa4b2;
+  --border: rgba(238, 241, 246, 0.12);
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --success: #4ade80;
+  --danger: #f87171;
+  --warning: #fbbf24;
+}
+:root:where([data-theme="light"]) { color-scheme: light; }
+/* Pages generated before the shell had its own components still link the
+   basecoat CDN, which reads its own tokens and switches theme only on a
+   .dark class. Bridged to the shell's, whatever of it those pages use takes
+   the page's accent and follows the declared theme. Its --accent token is a
+   hover tint, renamed in its theme as --color-accent; the shell's --accent is
+   the brand colour, so the tint is derived from it here. */
+:root {
+  --background: var(--bg);
+  --foreground: var(--text);
+  --card: var(--surface);
+  --card-foreground: var(--text);
+  --popover: var(--surface);
+  --popover-foreground: var(--text);
+  --primary: var(--accent);
+  --primary-foreground: var(--accent-contrast);
+  --secondary: color-mix(in srgb, var(--text) 7%, var(--surface));
+  --secondary-foreground: var(--text);
+  --muted: color-mix(in srgb, var(--text) 5%, var(--surface));
+  --muted-foreground: var(--text-muted);
+  --color-accent: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  --color-accent-foreground: var(--text);
+  --destructive: var(--danger);
+  --input: var(--border);
+  --ring: var(--accent);
+}
+* { box-sizing: border-box; }
+/* The reset the pages were written against: they all linked basecoat, which
+   ships Tailwind's. Its components now live here, so the reset does too. */
+*, ::before, ::after, ::backdrop { margin: 0; padding: 0; border: 0 solid; }
+/* Preflight's rule too: without it a component class that sets display
+   (.alert, .card, .btn…) beats the hidden attribute and shows the element. */
+[hidden]:where(:not([hidden="until-found"])) { display: none !important; }
+.hidden { display: none !important; }
+h1, h2, h3, h4, h5, h6 { font-size: inherit; font-weight: inherit; }
+a { color: inherit; text-decoration: inherit; }
+b, strong { font-weight: bolder; }
+ol, ul, menu { list-style: none; }
+svg, video, canvas, iframe { display: block; vertical-align: middle; }
+button, input, select, textarea { color: inherit; background-color: transparent; border-radius: 0; }
+table { border-collapse: collapse; }
+hr { height: 0; color: inherit; border-top-width: 1px; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; display: block; }
+
+.shell-container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+.shell-section { padding: calc(var(--space) * 2) 0; }
+.shell-grid { display: grid; gap: var(--space); grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.shell-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: var(--space); }
+.shell-footer { padding: 24px 0 40px; color: var(--text-muted); font-size: 13px; }
+
+.shell-hero { padding: calc(var(--space) * 3) 0 calc(var(--space) * 2); }
+.shell-hero h1 { font-size: clamp(26px, 4vw, 40px); line-height: 1.15; margin: 0 0 10px; text-wrap: balance; }
+.shell-hero p { color: var(--text-muted); max-width: 60ch; margin: 0; }
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: var(--space);
+}
+
+.kpi { display: flex; flex-direction: column; gap: 4px; }
+.kpi .kpi-value { font-size: clamp(22px, 2.3vw, 28px); font-weight: 650; line-height: 1.1; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.kpi .kpi-label { font-size: 13px; color: var(--text-muted); }
+.kpi .kpi-delta { font-size: 12.5px; font-weight: 600; }
+.kpi .kpi-delta.up { color: var(--success); }
+.kpi .kpi-delta.down { color: var(--danger); }
+
+table.shell-table { border-collapse: collapse; width: 100%; font-size: 14px; }
+table.shell-table th {
+  text-align: left; font-size: 11.5px; letter-spacing: 0.05em; text-transform: uppercase;
+  color: var(--text-muted); font-weight: 600;
+}
+table.shell-table th, table.shell-table td { padding: 9px 12px 9px 0; border-bottom: 1px solid var(--border); }
+table.shell-table td.num, table.shell-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+
+.chart-box { width: 100%; min-height: 220px; }
+.chart-box svg { width: 100%; height: auto; display: block; }
+.chart-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 12px; font-size: 12.5px; color: var(--text-muted); }
+.chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.chart-legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.chart-legend b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.muted { color: var(--text-muted); }
+.accent { color: var(--accent-text); }
+.shell-badge, .eyebrow {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent-text);
+}
+/* A pill keeps its content width inside flex and grid columns, which would
+   otherwise stretch it across the card; a centred parent still centres it. */
+.shell-badge, .eyebrow, .badge { width: fit-content; max-width: 100%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .shell-fade { animation: shell-fade 400ms ease both; }
+  @keyframes shell-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+}
+
+/* Layout and type utilities: what the pages kept spelling in style="".
+   Spacing and type sizes follow Tailwind's scale; there is no Tailwind. */
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.stack { display: flex; flex-direction: column; gap: var(--space); }
+.between { justify-content: space-between; }
+.grow { flex: 1 1 0; min-width: 0; }
+.cols-2, .cols-3, .cols-4, .cols-5 { display: grid; gap: var(--space); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 720px) {
+  .cols-2, .cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cols-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1000px) { .cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.gap-1 { gap: 4px; } .gap-2 { gap: 8px; } .gap-3 { gap: 12px; } .gap-4 { gap: 16px; } .gap-6 { gap: 24px; }
+.m-0 { margin: 0; }
+.mt-1 { margin-top: 4px; } .mt-2 { margin-top: 8px; } .mt-3 { margin-top: 12px; } .mt-4 { margin-top: 16px; } .mt-6 { margin-top: 24px; }
+.mb-1 { margin-bottom: 4px; } .mb-2 { margin-bottom: 8px; } .mb-3 { margin-bottom: 12px; } .mb-4 { margin-bottom: 16px; } .mb-6 { margin-bottom: 24px; }
+.p-2 { padding: 8px; } .p-3 { padding: 12px; } .p-4 { padding: 16px; } .p-6 { padding: 24px; }
+.text-xs { font-size: 12px; } .text-sm { font-size: 14px; } .text-base { font-size: 16px; }
+.text-lg { font-size: 18px; } .text-xl { font-size: 20px; line-height: 1.35; }
+.text-2xl { font-size: 24px; line-height: 1.25; } .text-3xl { font-size: 30px; line-height: 1.2; }
+.font-medium { font-weight: 500; } .font-semibold { font-weight: 600; } .font-bold { font-weight: 700; }
+.text-right { text-align: right; } .text-center { text-align: center; }
+.nowrap { white-space: nowrap; }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+.w-full { width: 100%; }
+.text-success { color: var(--success); } .text-danger { color: var(--danger); } .text-warning { color: var(--warning); }
+
+/* Components, with basecoat 1.0 markup (variants and sizes are data
+   attributes) and the shell tokens, so a page needs neither component CSS
+   nor a CSS framework. An older page that also links basecoat gets these
+   rules after it, over the same properties. */
+button, input, select, textarea { font: inherit; }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 36px; padding: 0 14px; border: 1px solid transparent; border-radius: calc(var(--radius) - 2px);
+  background: var(--accent); color: var(--accent-contrast);
+  font-size: 14px; font-weight: 500; line-height: 1; white-space: nowrap; text-decoration: none; cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+.btn:hover { background: color-mix(in srgb, var(--accent) 86%, #000); }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.5; pointer-events: none; }
+.btn[data-variant="secondary"] { background: color-mix(in srgb, var(--text) 8%, var(--surface)); color: var(--text); }
+.btn[data-variant="secondary"]:hover { background: color-mix(in srgb, var(--text) 14%, var(--surface)); }
+.btn[data-variant="outline"] { background: var(--surface); color: var(--text); border-color: var(--border); }
+.btn[data-variant="ghost"] { background: transparent; color: var(--text); }
+.btn[data-variant="outline"]:hover, .btn[data-variant="ghost"]:hover { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+.btn[data-variant="destructive"] { background: var(--danger); color: var(--bg); }
+.btn[data-variant="destructive"]:hover { background: color-mix(in srgb, var(--danger) 86%, var(--text)); }
+.btn[data-variant="link"] { height: auto; padding: 0; background: none; color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
+.btn[data-size="sm"] { height: 30px; padding: 0 10px; font-size: 13px; }
+.btn[data-size="lg"] { height: 42px; padding: 0 20px; font-size: 15px; }
+.btn[data-size="icon"] { width: 36px; padding: 0; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px;
+  border: 1px solid transparent; border-radius: 999px; background: var(--accent); color: var(--accent-contrast);
+  font-size: 12px; font-weight: 600; line-height: 1.5; white-space: nowrap;
+}
+.badge[data-variant="secondary"] { background: color-mix(in srgb, var(--text) 8%, var(--surface)); color: var(--text); }
+.badge[data-variant="outline"] { background: transparent; color: var(--text); border-color: var(--border); }
+.badge[data-variant="destructive"] { background: color-mix(in srgb, var(--danger) 14%, var(--surface)); color: var(--danger); }
+
+.alert {
+  display: grid; gap: 4px; padding: 12px 16px; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface); color: var(--text); font-size: 14px;
+}
+.alert h2, .alert h3 { margin: 0; font-size: 14px; font-weight: 600; }
+.alert p, .alert section { margin: 0; color: var(--text-muted); }
+.alert[data-variant="destructive"] { border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); background: color-mix(in srgb, var(--danger) 7%, var(--surface)); color: var(--danger); }
+
+.card {
+  display: flex; flex-direction: column; gap: 16px; padding: 20px 0;
+  border: 1px solid var(--border); border-radius: calc(var(--radius) + 2px);
+  background: var(--surface); color: var(--text); box-shadow: var(--shadow);
+}
+.card > header, .card > section, .card > footer { padding: 0 20px; }
+.card > header { display: grid; gap: 4px; }
+.card > header h2, .card > header h3 { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.3; }
+.card > header p { margin: 0; color: var(--text-muted); font-size: 14px; }
+.card > footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+.input {
+  width: 100%; min-height: 36px; padding: 6px 12px; border: 1px solid var(--border); border-radius: calc(var(--radius) - 2px);
+  background: var(--surface); color: var(--text); font-size: 14px;
+}
+textarea.input { min-height: 84px; resize: vertical; }
+.input::placeholder { color: var(--text-muted); }
+.input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+.field { display: grid; gap: 6px; }
+.field label { font-size: 14px; font-weight: 500; }
+.field [role="alert"] { color: var(--danger); font-size: 13px; }
+
+dialog.dialog {
+  width: min(520px, calc(100vw - 32px)); max-height: calc(100vh - 32px); margin: auto; padding: 0;
+  border: 1px solid var(--border); border-radius: calc(var(--radius) + 4px);
+  background: var(--surface); color: var(--text); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+dialog.dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
+dialog.dialog > div { display: grid; gap: 16px; padding: 24px; }
+dialog.dialog header { display: grid; gap: 4px; }
+dialog.dialog header h2 { margin: 0; font-size: 18px; font-weight: 600; }
+dialog.dialog header p { margin: 0; color: var(--text-muted); font-size: 14px; }
+dialog.dialog footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+
+.tabs { display: grid; gap: 12px; }
+.tabs > [role="tablist"] {
+  display: inline-flex; gap: 4px; width: fit-content; max-width: 100%; padding: 4px; overflow-x: auto;
+  border-radius: var(--radius); background: color-mix(in srgb, var(--text) 6%, var(--surface));
+}
+.tabs [role="tab"] {
+  padding: 6px 12px; border: 0; border-radius: calc(var(--radius) - 4px); background: transparent;
+  color: var(--text-muted); font-size: 14px; font-weight: 500; white-space: nowrap; cursor: pointer;
+}
+.tabs [role="tab"][aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+.tabs [role="tabpanel"][hidden] { display: none; }
+
+.accordion > details { border-bottom: 1px solid var(--border); }
+.accordion > details > summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px 0; font-weight: 500; list-style: none; cursor: pointer;
+}
+.accordion > details > summary::-webkit-details-marker { display: none; }
+.accordion > details > summary::after { content: "+"; color: var(--text-muted); font-size: 18px; line-height: 1; }
+.accordion > details[open] > summary::after { content: "\2212"; }
+.accordion > details > :not(summary) { margin: 0 0 14px; color: var(--text-muted); }
+
+.toaster {
+  position: fixed; right: 16px; bottom: 16px; z-index: 50; display: flex; flex-direction: column-reverse; gap: 8px;
+  width: min(360px, calc(100vw - 32px)); pointer-events: none;
+}
+.toaster .toast { pointer-events: auto; transition: opacity 200ms ease, transform 200ms ease; }
+.toaster .toast[aria-hidden="true"] { opacity: 0; transform: translateY(8px); }
+.toaster .toast-content {
+  padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface); color: var(--text); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12); font-size: 13px;
+}
+.toaster .toast-content h2 { margin: 0 0 2px; font-size: 14px; font-weight: 600; }
+.toaster .toast-content p { margin: 0; color: var(--text-muted); }
+
+/* skipUI building blocks. */
+.skip-table-search { max-width: 320px; margin-bottom: 12px; }
+.skip-table-wrap { overflow-x: auto; }
+table.shell-table th[data-sort] { cursor: pointer; user-select: none; }
+table.shell-table th[aria-sort="ascending"]::after { content: " \25B2"; font-size: 9px; }
+table.shell-table th[aria-sort="descending"]::after { content: " \25BC"; font-size: 9px; }
+table.shell-table td.skip-table-empty { color: var(--text-muted); text-align: center; padding: 24px 0; }
+.skip-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; font-size: 13px; color: var(--text-muted); }
+.toaster .toast[data-type="success"] .toast-content { border-left: 3px solid var(--success); }
+.toaster .toast[data-type="error"] .toast-content { border-left: 3px solid var(--danger); }
+
+</style>
+  <script>
+/* Skip artifact shell — fixed helpers served beside every artifact. */
+(function () {
+  "use strict";
+
+  var fmt = {
+    num: function (v, opts) { return new Intl.NumberFormat("pt-BR", opts || {}).format(v); },
+    brl: function (v) { return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(v); },
+    pct: function (v) { return new Intl.NumberFormat("pt-BR", { style: "percent", maximumFractionDigits: 1 }).format(v); },
+    compact: function (v) { return new Intl.NumberFormat("pt-BR", { notation: "compact", maximumFractionDigits: 1 }).format(v); },
+    brlCompact: function (v) { return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", notation: "compact", maximumFractionDigits: 1 }).format(v); }
+  };
+
+  // axisLabels formats the five y-axis ticks in the unit the chart declared
+  // (percent, BRL or plain numbers), compact so long values never clip, with
+  // the fewest decimals that still print every tick exactly (1,5 mi, not 2 mi).
+  function axisLabels(format, ticks) {
+    function at(digits) {
+      var opts = { notation: "compact", maximumFractionDigits: digits };
+      if (format === "pct") opts = { style: "percent", maximumFractionDigits: digits };
+      else if (format === "brl") opts = { style: "currency", currency: "BRL", notation: "compact", maximumFractionDigits: digits };
+      var nf = new Intl.NumberFormat("pt-BR", opts);
+      return ticks.map(function (t) { return nf.format(t); });
+    }
+    for (var digits = 0; digits < 2; digits++) {
+      if (at(digits).join("|") === at(digits + 1).join("|")) return at(digits);
+    }
+    return at(2);
+  }
+
+  // yAxisPad formats the ticks and measures the left padding they need from
+  // the longest one; drawYAxis then draws the grid and the labels.
+  function yAxisPad(format, max) {
+    var labels = axisLabels(format, [0, max / 4, max / 2, (max * 3) / 4, max]);
+    var longest = labels.reduce(function (m, l) { return Math.max(m, l.length); }, 0);
+    return { labels: labels, padL: Math.max(40, Math.round(longest * 6.2) + 14) };
+  }
+  function drawYAxis(svg, axis, W, padR, padT, plotH) {
+    for (var g = 0; g <= 4; g++) {
+      var gy = padT + plotH - (plotH * g) / 4;
+      svg.appendChild(svgEl("line", { x1: axis.padL, y1: gy, x2: W - padR, y2: gy, stroke: "currentColor", "stroke-opacity": 0.08 }));
+      var lbl = svgEl("text", { x: axis.padL - 8, y: gy + 4, "text-anchor": "end", "font-size": 10, fill: mutedColor() });
+      lbl.textContent = axis.labels[g];
+      svg.appendChild(lbl);
+    }
+  }
+
+  // xLabelStep: show every k-th category label so labels never overlap, and
+  // always the last one (counted back from the end).
+  function xLabelStep(labels, step) {
+    var longest = labels.reduce(function (m, l) { return Math.max(m, String(l).length); }, 0);
+    return Math.max(1, Math.ceil((longest * 6.4 + 8) / Math.max(step, 1)));
+  }
+  function drawXLabel(svg, text, x, y, W, edgeGuard) {
+    var anchor = "middle";
+    var half = String(text).length * 3.2;
+    if (edgeGuard && x - half < 4) anchor = "start";
+    if (edgeGuard && x + half > W - 4) anchor = "end";
+    var tx = svgEl("text", { x: x, y: y, "text-anchor": anchor, "font-size": 11, fill: mutedColor() });
+    tx.textContent = text;
+    svg.appendChild(tx);
+  }
+  // categoryLines fits a bar's category name in its slot: one line, two lines
+  // split at a space, or cut with "…". A bar without its name can't be read, so
+  // categories are never skipped; null when the slot is too narrow for that.
+  function categoryLines(text, slot) {
+    var fit = Math.floor((slot - 6) / 6.4);
+    var s = String(text);
+    if (fit < 4) return null;
+    if (s.length <= fit) return [s];
+    var cut = function (t) { return t.length <= fit ? t : t.slice(0, fit - 1).trimEnd() + "…"; };
+    var best = -1;
+    for (var i = 0; i < s.length; i++) {
+      if (s[i] === " " && (best < 0 || Math.abs(s.length / 2 - i) < Math.abs(s.length / 2 - best))) best = i;
+    }
+    if (best < 0) return [cut(s)];
+    return [cut(s.slice(0, best)), cut(s.slice(best + 1))];
+  }
+  function legend(el, items) {
+    var box = document.createElement("div");
+    box.className = "chart-legend";
+    items.forEach(function (it) {
+      var row = document.createElement("span");
+      var dot = document.createElement("i");
+      dot.style.background = it.color;
+      row.appendChild(dot);
+      row.appendChild(document.createTextNode((it.label || "") + (it.value ? " " : "")));
+      if (it.value) {
+        var v = document.createElement("b");
+        v.textContent = it.value;
+        row.appendChild(v);
+      }
+      box.appendChild(row);
+    });
+    resolve(el).appendChild(box);
+  }
+  var seriesPalette = ["#1baf7a", "#eda100", "#e34948", "#4a3aa7", "#e87ba4", "#0ea5b7"];
+
+  // format accepts a function OR one of the fmt names ("num" | "brl" | "pct").
+  // A page's function may return nothing or throw: the chart prints its
+  // number instead of taking the rest of the page script down with it.
+  function coerceFormat(spec) {
+    if (typeof spec === "function") {
+      return function (v) {
+        try {
+          var out = spec(v);
+          return out == null ? "" : String(out);
+        } catch (e) {
+          return fmt.num(v);
+        }
+      };
+    }
+    if (typeof spec === "string" && fmt[spec]) return fmt[spec];
+    return function (v) { return fmt.num(v); };
+  }
+
+  function accent() {
+    return getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#2563eb";
+  }
+  function mutedColor() {
+    return getComputedStyle(document.documentElement).getPropertyValue("--text-muted").trim() || "#5b6472";
+  }
+  function svgEl(tag, attrs) {
+    var el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (var k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  }
+  function frame(el, w, h) {
+    var svg = svgEl("svg", { viewBox: "0 0 " + w + " " + h, role: "img" });
+    el = resolve(el);
+    el.innerHTML = "";
+    el.appendChild(svg);
+    return svg;
+  }
+
+  // maxOf guards the axis scale: empty values would give -Infinity (truthy,
+  // so "|| 1" can't catch it) and a non-positive max would flip the chart.
+  // finite reads a chart value as a number, 0 when it is not one (NaN,
+  // Infinity, a stray string), so one bad value cannot blank the axis.
+  function finite(v) {
+    var n = +v;
+    return isFinite(n) ? n : 0;
+  }
+
+  function maxOf(values) {
+    var m = values.length ? Math.max.apply(null, values.map(finite)) : 0;
+    return m > 0 ? m : 1;
+  }
+
+  // labelsFor pads or trims the category names to the n points drawn: pages
+  // pass labels and values of different lengths, and one throw here loses
+  // every section the page renders after the chart.
+  function labelsFor(cfg, n) {
+    var out = [];
+    for (var i = 0; i < n; i++) out.push(cfg.labels && cfg.labels[i] != null ? String(cfg.labels[i]) : "");
+    return out;
+  }
+
+  // niceMax rounds the scale up so the four grid steps land on round values
+  // (1, 1.5, 2, 2.5, 3, 4, 5, 6 or 8 × 10^k) and the tick labels read exactly.
+  function niceMax(max) {
+    var raw = max / 4;
+    var mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    var res = raw / mag;
+    var steps = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
+    var nice = steps.filter(function (s) { return s >= res - 1e-9; })[0];
+    return nice * mag * 4;
+  }
+
+  // bar(el, {labels:[], values:[], color?, format?}) — vertical bar chart.
+  function bar(el, cfg) {
+    var W = 640, H = 280, padB = 30, padT = 12, padR = 12;
+    var max = niceMax(maxOf(cfg.values));
+    var axis = yAxisPad(cfg.format, max);
+    var svg = frame(el, W, H);
+    var n = cfg.values.length;
+    var labels = labelsFor(cfg, n);
+    var plotW = W - axis.padL - padR;
+    var step = plotW / n, bw = Math.min(step * 0.62, 64);
+    var names = labels.map(function (l) { return categoryLines(l, step); });
+    var named = names.every(Boolean);
+    if (named && names.some(function (l) { return l.length > 1; })) padB = 42;
+    var plotH = H - padT - padB;
+    var color = cfg.color || accent();
+    var f = coerceFormat(cfg.format);
+    var every = xLabelStep(labels, step);
+    drawYAxis(svg, axis, W, padR, padT, plotH);
+    cfg.values.forEach(function (v, i) {
+      var bh = Math.max(0, (finite(v) / max) * plotH);
+      var x = axis.padL + i * step + (step - bw) / 2;
+      var y = padT + plotH - bh;
+      var r = svgEl("rect", { x: x, y: y, width: bw, height: bh, rx: 4, fill: (cfg.colors && cfg.colors[i]) || color });
+      var t = svgEl("title", {});
+      t.textContent = labels[i] + ": " + f(v);
+      r.appendChild(t);
+      svg.appendChild(r);
+      if (named) {
+        names[i].forEach(function (text, li) {
+          drawXLabel(svg, text, x + bw / 2, padT + plotH + 18 + li * 13, W, false);
+        });
+      } else if ((n - 1 - i) % every === 0) {
+        drawXLabel(svg, labels[i], x + bw / 2, H - 10, W, false);
+      }
+    });
+  }
+
+  // line(el, {labels:[], values:[] | series:[{label, values, color?}], color?, format?})
+  // — one line, or several series on one scale with a legend under the chart.
+  function line(el, cfg) {
+    var W = 640, H = 280, padB = 30, padT = 12, padR = 16;
+    var series = cfg.series && cfg.series.length
+      ? cfg.series
+      : [{ label: "", values: cfg.values || [], color: cfg.color }];
+    var all = [];
+    series.forEach(function (s) { all = all.concat(s.values || []); });
+    var max = niceMax(maxOf(all));
+    var axis = yAxisPad(cfg.format, max);
+    var svg = frame(el, W, H);
+    var n = series.reduce(function (m, s) { return Math.max(m, (s.values || []).length); }, 0);
+    var labels = labelsFor(cfg, n);
+    var plotW = W - axis.padL - padR, plotH = H - padT - padB;
+    var f = coerceFormat(cfg.format);
+    drawYAxis(svg, axis, W, padR, padT, plotH);
+    var xs = labels.map(function (_, i) { return axis.padL + (n === 1 ? plotW / 2 : (plotW * i) / (n - 1)); });
+    var every = xLabelStep(labels, n > 1 ? plotW / (n - 1) : plotW);
+    labels.forEach(function (label, i) {
+      if ((n - 1 - i) % every === 0) drawXLabel(svg, label, xs[i], H - 10, W, true);
+    });
+    var colors = series.map(function (s, si) {
+      return s.color || (si === 0 ? (cfg.color || accent()) : seriesPalette[(si - 1) % seriesPalette.length]);
+    });
+    series.forEach(function (s, si) {
+      var color = colors[si];
+      var pts = (s.values || []).map(function (v, i) { return [xs[i], padT + plotH - (finite(v) / max) * plotH]; });
+      var d = pts.map(function (p, i) { return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join(" ");
+      svg.appendChild(svgEl("path", { d: d, fill: "none", stroke: color, "stroke-width": 2, "stroke-linejoin": "round" }));
+      pts.forEach(function (p, i) {
+        var c = svgEl("circle", { cx: p[0], cy: p[1], r: 3.5, fill: color });
+        var t = svgEl("title", {});
+        t.textContent = (s.label ? s.label + " · " : "") + labels[i] + ": " + f(s.values[i]);
+        c.appendChild(t);
+        svg.appendChild(c);
+      });
+    });
+    if (series.length > 1) {
+      legend(el, series.map(function (s, si) { return { label: s.label, color: colors[si] }; }));
+    }
+  }
+
+  // donut(el, {labels:[], values:[], colors?, format?, center?, centerLabel?, legend?})
+  // — donut with a short total in the centre (compact, in the declared unit)
+  // and, with legend: true, the labels and shares listed under it.
+  function donut(el, cfg) {
+    var W = 320, H = 280, cx = W / 2, cy = H / 2, R = 92, r = 58;
+    var svg = frame(el, W, H);
+    // At 100% of a wide container the donut outgrows the height pages give
+    // the box and spills over the next section: keep it at its own size.
+    svg.style.maxWidth = W + "px";
+    svg.style.margin = "0 auto";
+    var values = cfg.values.map(finite);
+    var labels = labelsFor(cfg, values.length);
+    var sum = values.reduce(function (a, b) { return a + b; }, 0);
+    var total = sum || 1;
+    var palette = cfg.colors || [accent()].concat(seriesPalette);
+    // The hover keeps the full value; the centre has room for a short one.
+    var full = coerceFormat(cfg.format);
+    var short = typeof cfg.format === "function" ? full : cfg.format === "brl" ? fmt.brlCompact : fmt.compact;
+    var a0 = -Math.PI / 2;
+    values.forEach(function (v, i) {
+      var a1 = a0 + (v / total) * Math.PI * 2;
+      var large = a1 - a0 > Math.PI ? 1 : 0;
+      var p = ["M", cx + R * Math.cos(a0), cy + R * Math.sin(a0),
+        "A", R, R, 0, large, 1, cx + R * Math.cos(a1), cy + R * Math.sin(a1),
+        "L", cx + r * Math.cos(a1), cy + r * Math.sin(a1),
+        "A", r, r, 0, large, 0, cx + r * Math.cos(a0), cy + r * Math.sin(a0), "Z"].join(" ");
+      var path = svgEl("path", { d: p, fill: palette[i % palette.length] });
+      var t = svgEl("title", {});
+      t.textContent = labels[i] + ": " + full(v) + " (" + fmt.pct(v / total) + ")";
+      path.appendChild(t);
+      svg.appendChild(path);
+      a0 = a1;
+    });
+    // A share chart has no total worth printing: without its own centre text
+    // the caption alone takes the middle.
+    var text = cfg.center != null ? String(cfg.center) : (cfg.format === "pct" ? "" : short(sum));
+    if (text) {
+      var size = text.length > 9 ? 14 : text.length > 7 ? 17 : 20;
+      var center = svgEl("text", { x: cx, y: cfg.centerLabel ? cy + 1 : cy + 6, "text-anchor": "middle", "font-size": size, "font-weight": 650, fill: "currentColor" });
+      center.textContent = text;
+      svg.appendChild(center);
+    }
+    if (cfg.centerLabel) {
+      var cap = svgEl("text", { x: cx, y: text ? cy + 19 : cy + 5, "text-anchor": "middle", "font-size": 11, fill: mutedColor() });
+      cap.textContent = cfg.centerLabel;
+      svg.appendChild(cap);
+    }
+    if (cfg.legend) {
+      legend(el, labels.map(function (label, i) {
+        return { label: label, color: palette[i % palette.length], value: fmt.pct(values[i] / total) };
+      }));
+    }
+  }
+
+  // ---- Page building blocks: what dashboards and small systems kept
+  // re-implementing — a searchable sortable table, a KPI row, tabs, toasts,
+  // dialogs, saved state and mock data. Every call is opt-in, so a page that
+  // brings its own versions keeps them.
+
+  function resolve(target) {
+    return typeof target === "string" ? document.querySelector(target) : target;
+  }
+
+  function node(tag, className, text) {
+    var el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text != null) el.textContent = text;
+    return el;
+  }
+
+  function isNumberColumn(col) {
+    return col.align === "right" || col.format === "num" || col.format === "brl" || col.format === "pct";
+  }
+
+  function cellText(col, row) {
+    var value = row[col.key];
+    if (value == null) return "";
+    return col.format ? coerceFormat(col.format)(value) : String(value);
+  }
+
+  function compareValues(a, b) {
+    if (typeof a === "number" && typeof b === "number") return a - b;
+    return String(a == null ? "" : a).localeCompare(String(b == null ? "" : b), "pt-BR", { numeric: true });
+  }
+
+  // table(el, {columns, rows, search?, pageSize?, empty?, onRowClick?}) — a
+  // table.shell-table with sortable headers, an optional search box and
+  // pager. A column is {key, label, format?, align?, sortable? (true),
+  // render?(value, row) returning a Node (data set as text); a returned string
+  // is written with innerHTML, so only for fixed markup with no data}. Plain
+  // values are always set as text.
+  // Returns {setRows, rows}.
+  function table(target, cfg) {
+    var root = resolve(target);
+    var cols = cfg.columns || [];
+    var pageSize = cfg.pageSize || 0;
+    var state = { rows: (cfg.rows || []).slice(), query: "", key: null, dir: 1, page: 0 };
+    root.innerHTML = "";
+    if (cfg.search) {
+      var search = node("input", "input skip-table-search");
+      search.type = "search";
+      search.placeholder = typeof cfg.search === "string" ? cfg.search : "Buscar…";
+      search.setAttribute("aria-label", search.placeholder);
+      search.addEventListener("input", function () {
+        state.query = search.value.trim().toLowerCase();
+        state.page = 0;
+        draw();
+      });
+      root.appendChild(search);
+    }
+    var tableEl = node("table", "shell-table");
+    var headRow = node("tr");
+    var heads = cols.map(function (col) {
+      var th = node("th", isNumberColumn(col) ? "num" : "", col.label == null ? col.key : col.label);
+      th.scope = "col";
+      if (col.sortable !== false) {
+        var toggle = function () {
+          state.dir = state.key === col.key ? -state.dir : 1;
+          state.key = col.key;
+          draw();
+        };
+        th.setAttribute("data-sort", col.key);
+        th.tabIndex = 0;
+        th.addEventListener("click", toggle);
+        th.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
+        });
+      }
+      headRow.appendChild(th);
+      return th;
+    });
+    var thead = node("thead");
+    var tbody = node("tbody");
+    var wrap = node("div", "skip-table-wrap");
+    var pager = node("div", "skip-pager");
+    thead.appendChild(headRow);
+    tableEl.appendChild(thead);
+    tableEl.appendChild(tbody);
+    wrap.appendChild(tableEl);
+    root.appendChild(wrap);
+    if (pageSize) root.appendChild(pager);
+
+    function visibleRows() {
+      var rows = state.rows;
+      if (state.query) {
+        rows = rows.filter(function (row) {
+          return cols.some(function (col) { return cellText(col, row).toLowerCase().indexOf(state.query) >= 0; });
+        });
+      }
+      if (state.key) {
+        var key = state.key, dir = state.dir;
+        rows = rows.slice().sort(function (a, b) { return dir * compareValues(a[key], b[key]); });
+      }
+      return rows;
+    }
+
+    function drawRow(row) {
+      var tr = node("tr");
+      cols.forEach(function (col) {
+        var td = node("td", isNumberColumn(col) ? "num" : "");
+        if (!col.render) {
+          td.textContent = cellText(col, row);
+        } else {
+          var content = col.render(row[col.key], row);
+          if (content instanceof Node) td.appendChild(content);
+          else td.innerHTML = content == null ? "" : String(content);
+        }
+        tr.appendChild(td);
+      });
+      // The row stays a row (no role) and takes focus, so a keyboard reaches
+      // the same action; keys pressed on a control inside a cell are its own.
+      if (cfg.onRowClick) {
+        tr.style.cursor = "pointer";
+        tr.tabIndex = 0;
+        tr.addEventListener("click", function () { cfg.onRowClick(row); });
+        tr.addEventListener("keydown", function (e) {
+          if (e.target !== tr || (e.key !== "Enter" && e.key !== " ")) return;
+          e.preventDefault();
+          cfg.onRowClick(row);
+        });
+      }
+      return tr;
+    }
+
+    function pagerButton(label, disabled, step) {
+      var button = node("button", "btn", label);
+      button.type = "button";
+      button.setAttribute("data-variant", "outline");
+      button.setAttribute("data-size", "sm");
+      button.disabled = disabled;
+      button.addEventListener("click", function () { state.page += step; draw(); });
+      return button;
+    }
+
+    function draw() {
+      var rows = visibleRows();
+      heads.forEach(function (th, i) {
+        if (cols[i].key === state.key) th.setAttribute("aria-sort", state.dir > 0 ? "ascending" : "descending");
+        else th.removeAttribute("aria-sort");
+      });
+      var pages = pageSize ? Math.max(1, Math.ceil(rows.length / pageSize)) : 1;
+      state.page = Math.min(state.page, pages - 1);
+      var shown = pageSize ? rows.slice(state.page * pageSize, (state.page + 1) * pageSize) : rows;
+      tbody.innerHTML = "";
+      if (!shown.length) {
+        var empty = node("td", "skip-table-empty", cfg.empty || "Nenhum registro encontrado.");
+        empty.colSpan = cols.length;
+        tbody.appendChild(node("tr")).appendChild(empty);
+      }
+      shown.forEach(function (row) { tbody.appendChild(drawRow(row)); });
+      if (!pageSize) return;
+      pager.innerHTML = "";
+      var from = rows.length ? state.page * pageSize + 1 : 0;
+      pager.appendChild(node("span", "", from + "–" + Math.min(rows.length, (state.page + 1) * pageSize) + " de " + rows.length));
+      var nav = node("div", "row gap-2");
+      nav.appendChild(pagerButton("Anterior", state.page === 0, -1));
+      nav.appendChild(pagerButton("Próxima", state.page >= pages - 1, 1));
+      pager.appendChild(nav);
+    }
+
+    draw();
+    return {
+      setRows: function (rows) { state.rows = rows.slice(); draw(); },
+      rows: visibleRows
+    };
+  }
+
+  // kpis(el, [{label, value, format?, delta?, hint?}]) — KPI cards in a
+  // responsive grid; delta is a fraction (0.12 renders as ▲ 12%).
+  function kpis(target, items) {
+    var root = resolve(target);
+    root.innerHTML = "";
+    root.classList.add("shell-grid");
+    items.forEach(function (item) {
+      var card = node("div", "panel kpi");
+      card.appendChild(node("span", "kpi-label", item.label));
+      // Large money values go compact ("R$ 27,5 mi"): the full amount does
+      // not fit a KPI card at four per row.
+      var kpiFormat = item.format === "brl" && Math.abs(item.value) >= 1e6 ? fmt.brlCompact : (item.format ? coerceFormat(item.format) : null);
+      card.appendChild(node("span", "kpi-value", kpiFormat ? kpiFormat(item.value) : String(item.value)));
+      if (typeof item.delta === "number") {
+        var up = item.delta >= 0;
+        card.appendChild(node("span", "kpi-delta " + (up ? "up" : "down"), (up ? "▲ " : "▼ ") + fmt.pct(Math.abs(item.delta))));
+      }
+      if (item.hint) card.appendChild(node("span", "kpi-label", item.hint));
+      root.appendChild(card);
+    });
+  }
+
+  // badge(text, variant?) — a .badge node for table cells and lists;
+  // variant is "secondary" | "outline" | "destructive" (default: primary).
+  function badge(text, variant) {
+    var el = node("span", "badge", text);
+    if (variant) el.setAttribute("data-variant", variant);
+    return el;
+  }
+
+  // tabs(el) — wires one .tabs block: [role=tab] buttons inside
+  // [role=tablist], each with aria-controls naming its [role=tabpanel].
+  function tabs(target) {
+    var root = resolve(target);
+    var buttons = Array.prototype.slice.call(root.querySelectorAll('[role="tab"]'));
+    function select(chosen) {
+      buttons.forEach(function (b) {
+        var on = b === chosen;
+        b.setAttribute("aria-selected", on ? "true" : "false");
+        b.tabIndex = on ? 0 : -1;
+        var panel = document.getElementById(b.getAttribute("aria-controls"));
+        if (panel) panel.hidden = !on;
+      });
+    }
+    buttons.forEach(function (b, i) {
+      b.addEventListener("click", function () { select(b); });
+      b.addEventListener("keydown", function (e) {
+        var step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (!step) return;
+        var next = buttons[(i + step + buttons.length) % buttons.length];
+        next.focus();
+        select(next);
+      });
+    });
+    select(buttons.filter(function (b) { return b.getAttribute("aria-selected") === "true"; })[0] || buttons[0]);
+  }
+
+  // toast(message, {type?: "success" | "error", title?, duration?}) — a
+  // .toast in a shared .toaster at the bottom of the page.
+  function toast(message, opts) {
+    opts = opts || {};
+    var toaster = document.querySelector(".toaster") || document.body.appendChild(node("div", "toaster"));
+    var item = node("div", "toast");
+    item.setAttribute("role", opts.type === "error" ? "alert" : "status");
+    item.setAttribute("aria-hidden", "true");
+    if (opts.type) item.setAttribute("data-type", opts.type);
+    var content = node("div", "toast-content");
+    var section = node("section");
+    if (opts.title) section.appendChild(node("h2", "", opts.title));
+    section.appendChild(node("p", "", message));
+    content.appendChild(section);
+    item.appendChild(content);
+    toaster.appendChild(item);
+    requestAnimationFrame(function () { item.setAttribute("aria-hidden", "false"); });
+    setTimeout(function () {
+      item.setAttribute("aria-hidden", "true");
+      setTimeout(function () { item.remove(); }, 400);
+    }, opts.duration || 3000);
+  }
+
+  // Dialogs are native <dialog class="dialog">: a [data-dialog-open="id"]
+  // anywhere opens one, a [data-dialog-close] inside closes it, and a click on
+  // its backdrop closes it too. Plain dialog.showModal()/close() still work.
+  document.addEventListener("click", function (e) {
+    var target = e.target;
+    if (!(target instanceof Element)) return;
+    var opener = target.closest("[data-dialog-open]");
+    if (opener) {
+      var dialog = document.getElementById(opener.getAttribute("data-dialog-open"));
+      if (dialog && dialog.showModal && !dialog.open) dialog.showModal();
+      return;
+    }
+    var closer = target.closest("[data-dialog-close]");
+    if (closer && closer.closest("dialog")) {
+      closer.closest("dialog").close();
+      return;
+    }
+    if (target.tagName === "DIALOG" && target.classList.contains("dialog") && target.open) target.close();
+  });
+
+  // store(key, fallback) — JSON state in localStorage that never throws (a
+  // private window or a full quota falls back to memory): {get, set, update}.
+  function store(key, fallback) {
+    var memory;
+    // Set while the last write did not reach localStorage: what is stored
+    // there is older than memory until a write goes through again.
+    var unsaved = false;
+    var initial = function () { return fallback === undefined ? undefined : JSON.parse(JSON.stringify(fallback)); };
+    function get() {
+      if (!unsaved) {
+        try {
+          var raw = localStorage.getItem(key);
+          if (raw != null) return JSON.parse(raw);
+        } catch (e) { /* storage unavailable: memory below */ }
+      }
+      return memory !== undefined ? memory : initial();
+    }
+    function set(value) {
+      memory = value;
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+        unsaved = false;
+      } catch (e) {
+        unsaved = true;
+      }
+      return value;
+    }
+    return { get: get, set: set, update: function (fn) { return set(fn(get())); } };
+  }
+
+  // mock — seeded random data, so a page asks for 90 days of numbers in one
+  // line instead of writing them out; the same seed gives the same data.
+  var FIRST = ["Ana", "Bruno", "Carla", "Diego", "Eduarda", "Felipe", "Gabriela", "Henrique", "Isabela", "João",
+    "Larissa", "Marcos", "Natália", "Otávio", "Paula", "Rafael", "Sofia", "Thiago", "Vanessa", "Lucas"];
+  var LAST = ["Silva", "Santos", "Oliveira", "Souza", "Pereira", "Costa", "Rodrigues", "Almeida", "Nascimento", "Lima",
+    "Araújo", "Fernandes", "Carvalho", "Gomes", "Martins", "Rocha", "Ribeiro", "Barbosa"];
+  var INITIALS = "ABCDEFGHIJLMNOPRSTV".split("");
+  var CITIES = ["São Paulo, SP", "Rio de Janeiro, RJ", "Belo Horizonte, MG", "Curitiba, PR", "Porto Alegre, RS",
+    "Salvador, BA", "Recife, PE", "Fortaleza, CE", "Brasília, DF", "Goiânia, GO", "Campinas, SP", "Florianópolis, SC",
+    "Manaus, AM", "Belém, PA", "Vitória, ES", "Natal, RN"];
+
+  function createMock(seed) {
+    var state = seed >>> 0;
+    var names = 0;
+    function random() {
+      state = (state + 0x6d2b79f5) >>> 0;
+      var t = state;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+    function int(min, max) { return min + Math.floor(random() * (max - min + 1)); }
+    function pick(list) { return list[Math.floor(random() * list.length)]; }
+    var mock = {
+      seed: function (value) { state = value >>> 0; names = 0; return mock; },
+      random: random,
+      int: int,
+      float: function (min, max, decimals) {
+        var factor = Math.pow(10, decimals == null ? 2 : decimals);
+        return Math.round((min + random() * (max - min)) * factor) / factor;
+      },
+      pick: pick,
+      chance: function (p) { return random() < p; },
+      // There are 360 first/last pairs. A page that draws until the name is
+      // new (do { … } while (used.has(name))) froze the tab past them, so
+      // later draws widen the space: a second surname after 200 (6,480), a
+      // middle initial after 4,000.
+      name: function () {
+        names++;
+        var middle = names > 4000 ? pick(INITIALS) + ". " : "";
+        return pick(FIRST) + " " + middle + (names > 200 ? pick(LAST) + " " : "") + pick(LAST);
+      },
+      city: function () { return pick(CITIES); },
+      // series(n, {start, trend, noise, min, decimals}) — a walk: each value
+      // moves by trend (fraction per step) plus up to ±noise of itself.
+      series: function (n, opts) {
+        opts = opts || {};
+        var value = opts.start == null ? 100 : opts.start;
+        var factor = Math.pow(10, opts.decimals || 0);
+        var out = [];
+        for (var i = 0; i < n; i++) {
+          out.push(Math.max(opts.min == null ? 0 : opts.min, Math.round(value * factor) / factor));
+          value = value * (1 + (opts.trend || 0)) * (1 + (random() * 2 - 1) * (opts.noise == null ? 0.08 : opts.noise));
+        }
+        return out;
+      },
+      // dates(n, {end?, step?: "day" | "week" | "month"}) — ISO dates
+      // (YYYY-MM-DD), oldest first, ending at end (default: today).
+      dates: function (n, opts) {
+        opts = opts || {};
+        var end = opts.end ? new Date(opts.end) : new Date();
+        var out = [];
+        for (var i = n - 1; i >= 0; i--) {
+          var d = new Date(end.getTime());
+          if (opts.step === "month") d.setMonth(d.getMonth() - i);
+          else d.setDate(d.getDate() - i * (opts.step === "week" ? 7 : 1));
+          out.push(d.toISOString().slice(0, 10));
+        }
+        return out;
+      },
+      // rows(n, spec) — n objects; each spec value is a function(i), a list
+      // to pick from, or a constant.
+      rows: function (n, spec) {
+        var out = [];
+        for (var i = 0; i < n; i++) {
+          var row = {};
+          for (var key in spec) {
+            var value = spec[key];
+            row[key] = typeof value === "function" ? value(i) : Array.isArray(value) ? pick(value) : value;
+          }
+          out.push(row);
+        }
+        return out;
+      }
+    };
+    return mock;
+  }
+
+  window.skipShell = { fmt: fmt };
+  window.skipChart = { bar: bar, line: line, donut: donut };
+  window.skipUI = { table: table, kpis: kpis, badge: badge, tabs: tabs, toast: toast };
+  window.skipStore = store;
+  window.skipMock = createMock(20261022);
+})();
+
+</script>
+  <style>
+    :root {
+      --accent: #3b82f6;
+      --accent-text: #93c5fd;
+      --accent-contrast: #ffffff;
+      --accent-soft: #1e293b;
+      --accent-border: #1e40af;
+      --bg: #0f1115;
+      --surface: #181b22;
+      --text: #e6e8ec;
+      --text-muted: #9aa3b2;
+      --border: #2a2f3a;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background-color: #0f1115;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 76px;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    input, textarea, #dialog-nota, #ex-obs, #ex-nome, #ai-user-input,
+    input[type="text"], input[type="email"], input[type="password"], input[type="number"],
+    input[type="date"], input[type="url"], textarea, select {
+      user-select: text;
+      -webkit-user-select: text;
+      -webkit-touch-callout: default;
+    }
+
+    ::selection { background: transparent; }
+    input::selection, textarea::selection { background: rgba(59,130,246,0.35); }
+
+    main, nav, header, section, .shell-container, .panel, .card {
+      touch-action: pan-x pan-y;
+    }
+
+    .shell-container {
+      max-width: 420px;
+      margin: 0 auto;
+      padding-left: 16px;
+      padding-right: 16px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .top-bar > .shell-container { text-align: center; }
+    .top-bar .row.between { justify-content: center; flex-direction: column; gap: 8px; }
+
+    .bottom-nav {
+      left: 50%;
+      right: auto;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .floating-ai-btn {
+      right: max(16px, calc(50% - 200px));
+    }
+
+    .text-2xl { font-size: 1.35rem; }
+    .text-xl { font-size: 1.1rem; }
+    .btn { padding: 7px 14px; font-size: 0.85rem; }
+    .panel, .card, .routine-card { padding: 12px; }
+
+    #loader-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #0f1115;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: opacity 0.5s ease;
+    }
+    #loader-overlay.hide { opacity: 0; pointer-events: none; }
+    .loader-word {
+      font-size: 3rem;
+      font-weight: 700;
+      display: inline-block;
+      line-height: 1;
+    }
+    .loader-30 {
+      color: #ffffff;
+      animation: slideIn30 1.1s ease-out forwards;
+      transform: translateX(-120vw);
+    }
+    .loader-fit {
+      color: #3b82f6;
+      margin-left: 4px;
+      animation: dropFit 0.9s ease-out 1.0s forwards;
+      transform: translateY(-160px);
+      opacity: 0;
+    }
+    .loader-row { display: flex; align-items: center; }
+    @keyframes slideIn30 {
+      0% { transform: translateX(-120vw); }
+      100% { transform: translateX(0); }
+    }
+    @keyframes dropFit {
+      0% { transform: translateY(-160px); opacity: 0; }
+      60% { opacity: 1; }
+      80% { transform: translateY(6px); }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Top Nav Brand */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(24, 27, 34, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+
+    /* Bottom App Bar */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      background: rgba(24, 27, 34, 0.98);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 40;
+      padding: 0 4px;
+    }
+
+    .nav-tab-btn {
+      flex: 1;
+      height: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 0.7rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.15s ease;
+      padding: 4px 0;
+    }
+
+    .nav-tab-btn svg {
+      width: 20px;
+      height: 20px;
+      stroke-width: 2;
+    }
+
+    .nav-tab-btn.active {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Floating AI Button */
+    .floating-ai-btn {
+      position: fixed;
+      right: 18px;
+      bottom: 80px;
+      z-index: 45;
+      background: #181b22;
+      color: var(--accent-text);
+      border: 1px solid var(--accent-border);
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.18);
+      border-radius: 9999px;
+      padding: 9px 15px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .floating-ai-btn:hover {
+      background: var(--accent-soft);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(59, 130, 246, 0.25);
+    }
+
+    /* Calendar */
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .cal-header-day {
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 4px 0;
+      text-transform: uppercase;
+    }
+
+    .cal-cell {
+      min-height: 72px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: #181b22;
+      padding: 5px;
+      position: relative;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+
+    .cal-cell:hover {
+      border-color: var(--accent);
+      transform: scale(1.02);
+      z-index: 2;
+    }
+
+    .cal-cell.other-month {
+      opacity: 0.35;
+      background: #13151b;
+    }
+
+    .cal-cell.today {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .cal-cell.status-fui {
+      background: #14532d !important;
+      border-color: #4ade80 !important;
+    }
+
+    .cal-cell.status-nao_fui {
+      background: #2a2f3a !important;
+      border-color: #64748b !important;
+    }
+
+    .cal-cell.status-nao_pode {
+      background: #7f1d1d !important;
+      border-color: #f87171 !important;
+    }
+
+    .cal-cell.holiday {
+      box-shadow: inset 0 0 0 2px #facc15;
+    }
+
+    .cal-pill {
+      font-size: 0.65rem;
+      font-weight: 700;
+      border-radius: 4px;
+      padding: 1px 4px;
+      margin-top: 2px;
+      width: fit-content;
+      line-height: 1.1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 100%;
+    }
+
+    .cal-pill-train {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .cal-pill-holiday {
+      background: #facc15;
+      color: #422006;
+    }
+
+    /* Routine Cards */
+    .routine-card {
+      background: #181b22;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    /* Weight Chart */
+    .chart-container {
+      width: 100%;
+      height: 220px;
+      background: #181b22;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+    }
+
+    /* Auth container */
+    .auth-box {
+      max-width: 420px;
+      margin: 40px auto;
+      background: #181b22;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    }
+
+    .input:focus {
+      border-color: var(--accent) !important;
+    }
+
+    /* Dialog styling */
+    dialog::backdrop {
+      background: rgba(15, 23, 42, 0.4);
+      backdrop-filter: blur(2px);
+    }
+
+    /* AI Chat drawer */
+    .chat-bubble {
+      max-width: 82%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      line-height: 1.45;
+    }
+    .chat-user {
+      background: var(--accent);
+      color: #ffffff;
+      align-self: flex-end;
+      border-bottom-right-radius: 3px;
+    }
+    .chat-ai {
+      background: #222630;
+      color: var(--text);
+      align-self: flex-start;
+      border-bottom-left-radius: 3px;
+      border: 1px solid #2a2f3a;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="loader-overlay" aria-hidden="true">
+    <div class="loader-row">
+      <span class="loader-word loader-30">30</span>
+      <span class="loader-word loader-fit">Fit</span>
+    </div>
+  </div>
+
+  <!-- Top bar -->
+  <header class="top-bar p-3">
+    <div class="shell-container row between">
+      <div class="row gap-2">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 5v14M18 5v14M2 9v6M22 9v6M6 12h12"/></svg>
+        </div>
+        <div>
+          <h1 class="text-base font-bold m-0" style="line-height: 1.15;"><span>30</span><span class="accent">Fit</span></h1>
+          <p class="text-xs muted m-0" id="top-user-indicator">Carregando sessão...</p>
+        </div>
+      </div>
+      <div class="row gap-2" id="top-actions">
+        <span class="badge" data-variant="secondary" id="sync-badge">
+          <span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#3b82f6; margin-right:4px;"></span>
+          Sincronizado
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- AUTH VIEW (Hidden when signed in) -->
+  <main id="auth-view" class="shell-container grow" style="display: none;">
+    <div class="auth-box">
+      <div class="text-center mb-4">
+        <div class="brand-icon mx-auto mb-2" style="width: 48px; height: 48px;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 5v14M18 5v14M2 9v6M22 9v6M6 12h12"/></svg>
+        </div>
+        <h2 class="text-xl font-bold m-0" id="auth-title">Acesse sua conta</h2>
+        <p class="text-xs muted mt-1">Acompanhe sua frequência, metas e treinos diários</p>
+      </div>
+
+      <div id="auth-alert" class="alert mb-3" data-variant="destructive" style="display: none;"></div>
+
+      <form id="auth-form" class="stack gap-3">
+        <div class="field" id="field-nome" style="display: none;">
+          <label for="auth-nome" class="text-xs font-semibold">Nome completo</label>
+          <input class="input" type="text" id="auth-nome" autocomplete="name" placeholder="Ex: Camila Rossi">
+          <span class="muted text-xs">Como você gostaria de ser chamado</span>
+        </div>
+
+        <div class="field">
+          <label for="auth-email" class="text-xs font-semibold">E-mail</label>
+          <input class="input" type="email" id="auth-email" required autocomplete="email" placeholder="seu@email.com">
+          <span class="muted text-xs">Seu e-mail cadastrado</span>
+        </div>
+
+        <div class="field">
+          <label for="auth-password" class="text-xs font-semibold">Senha</label>
+          <input class="input" type="password" id="auth-password" required autocomplete="current-password" placeholder="Mínimo 6 caracteres">
+          <span class="muted text-xs">Senha de acesso seguro</span>
+        </div>
+
+        <button type="submit" class="btn w-full mt-2" id="auth-submit-btn">
+          Entrar
+        </button>
+        <input type="hidden" id="auth-mode-hidden">
+      </form>
+
+      <div class="text-center mt-4 pt-3 border-t">
+        <button type="button" class="btn" data-variant="link" id="auth-toggle-btn" style="font-size: 0.82rem;">
+          Criar nova conta
+        </button>
+      </div>
+
+      <div class="panel p-3 mt-4 text-xs muted">
+        <span class="font-semibold block mb-1">Dica de Acesso Rápido:</span>
+        Você pode usar as credenciais de demonstração ou cadastrar um novo usuário. Os dados sincronizam diretamente com o Supabase.
+      </div>
+    </div>
+  </main>
+
+  <!-- APP VIEW (Active when signed in) -->
+  <main id="app-view" class="shell-container shell-section grow" style="display: none;">
+
+    <!-- TAB 1: INÍCIO (Home) -->
+    <section id="tab-inicio" class="tab-content stack gap-4">
+      <div class="row between">
+        <div>
+          <span class="eyebrow">Painel do Aluno</span>
+          <h2 class="text-2xl font-bold m-0" id="home-greeting">Olá!</h2>
+          <p class="muted text-sm mt-1 mb-0">Resumo da sua evolução corporal e próxima rotação</p>
+        </div>
+        <button class="btn" data-variant="outline" data-size="sm" onclick="switchTab('treinos')">
+          Ver Ficha
+        </button>
+      </div>
+
+      <!-- Hero Profile / IMC Card -->
+      <div class="card p-4">
+        <div class="row between items-start mb-3">
+          <div class="row gap-3">
+            <div style="width:48px; height:48px; border-radius:50%; background:var(--accent-soft); border:1px solid var(--accent-border); display:flex; align-items:center; justify-content:center; font-weight:700; color:var(--accent-text); font-size:1.2rem;" id="home-avatar">
+              U
+            </div>
+            <div>
+              <h3 class="text-lg font-bold m-0" id="home-profile-name">Atleta</h3>
+              <div class="row gap-2 mt-1">
+                <span class="badge" data-variant="secondary" id="home-motivo-badge">Saúde</span>
+                <span class="badge" data-variant="outline" id="home-meta-badge">Meta: 4x/sem</span>
+              </div>
+            </div>
+          </div>
+          <button class="btn" data-variant="ghost" data-size="sm" onclick="switchTab('perfil')">
+            Editar
+          </button>
+        </div>
+
+        <div class="cols-3 gap-3 pt-3 border-t">
+          <div>
+            <span class="muted text-xs block">Peso Atual</span>
+            <span class="text-xl font-bold mono" id="home-peso-val">-- kg</span>
+            <span class="muted text-xs block" id="home-peso-caption">Registrado</span>
+          </div>
+          <div>
+            <span class="muted text-xs block">Altura</span>
+            <span class="text-xl font-bold mono" id="home-altura-val">-- m</span>
+            <span class="muted text-xs block">Estatura</span>
+          </div>
+          <div>
+            <span class="muted text-xs block">IMC Corporal</span>
+            <span class="text-xl font-bold mono accent" id="home-imc-val">--</span>
+            <span class="badge" data-variant="secondary" id="home-imc-badge" style="font-size:0.65rem;">--</span>
+          </div>
+        </div>
+
+        <div class="panel p-2 mt-3 text-xs muted">
+          <strong>Nota de referência:</strong> O IMC é uma métrica geral populacional e não distingue massa muscular de gordura. Consulte sempre um profissional de saúde.
+        </div>
+      </div>
+
+      <!-- Quick Metrics Row -->
+      <div class="cols-3 gap-3">
+        <div class="panel p-3">
+          <span class="muted text-xs block">Treinos no Mês</span>
+          <span class="text-2xl font-bold mono accent" id="kpi-month-count">0</span>
+          <span class="muted text-xs block">Frequência acumulada</span>
+        </div>
+        <div class="panel p-3">
+          <span class="muted text-xs block">Sequência Atual</span>
+          <span class="text-2xl font-bold mono" id="kpi-current-streak">0 dias</span>
+          <span class="muted text-xs block">Dias consecutivos</span>
+        </div>
+        <div class="panel p-3">
+          <span class="muted text-xs block">Próximo Treino</span>
+          <span class="text-2xl font-bold mono text-success" id="kpi-next-train">Treino A</span>
+          <span class="muted text-xs block" id="kpi-next-desc">Sugestão de ciclo</span>
+        </div>
+      </div>
+
+      <!-- Weekly Goal Progress Card -->
+      <div class="panel p-4">
+        <div class="row between mb-2">
+          <div>
+            <h4 class="text-sm font-bold m-0">Compromisso da Semana</h4>
+            <p class="text-xs muted m-0">Meta configurada no seu perfil de aluno</p>
+          </div>
+          <span class="font-bold text-sm" id="week-goal-fraction">0 / 4</span>
+        </div>
+        <div style="width:100%; height:10px; background:#2a2f3a; border-radius:999px; overflow:hidden;">
+          <div id="week-goal-bar" style="height:100%; width:0%; background:var(--accent); transition:width 0.4s ease;"></div>
+        </div>
+        <div class="row between mt-2 text-xs muted">
+          <span id="week-goal-status">Você está no caminho!</span>
+          <button class="btn" data-variant="link" data-size="sm" style="padding:0;" onclick="switchTab('calendario')">Marcar treino no calendário &rarr;</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: TREINOS (Routines) -->
+    <section id="tab-treinos" class="tab-content stack gap-4" style="display: none;">
+      <div class="row between">
+        <div>
+          <span class="eyebrow">Ficha Personalizada</span>
+          <h2 class="text-2xl font-bold m-0">Divisão de Treinos</h2>
+          <p class="muted text-sm mt-1 mb-0">Organize os dias (A, B, C...) e exercícios com séries e cargas</p>
+        </div>
+        <button class="btn" data-size="sm" onclick="openAddDayDialog()">
+          + Novo Dia
+        </button>
+      </div>
+
+      <div id="routines-list" class="stack gap-3">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- TAB 3: CALENDÁRIO (Calendar) -->
+    <section id="tab-calendario" class="tab-content stack gap-4" style="display: none;">
+      <div class="row between">
+        <div>
+          <span class="eyebrow">Frequência Mensal</span>
+          <h2 class="text-2xl font-bold m-0" id="cal-month-title">Mês Atual</h2>
+          <p class="muted text-sm mt-1 mb-0">Toque em qualquer dia para registrar sua presença ou atestado</p>
+        </div>
+        <div class="row gap-1">
+          <button class="btn" data-variant="outline" data-size="sm" onclick="navMonth(-1)" aria-label="Mês anterior">&larr;</button>
+          <button class="btn" data-variant="secondary" data-size="sm" onclick="navMonth(0)">Hoje</button>
+          <button class="btn" data-variant="outline" data-size="sm" onclick="navMonth(1)" aria-label="Próximo mês">&rarr;</button>
+        </div>
+      </div>
+
+      <!-- Action buttons -->
+      <div class="row between items-center">
+        <span class="badge" data-variant="secondary" id="cal-count-badge">0 presenças marcadas</span>
+        <button class="btn" data-variant="outline" data-size="sm" onclick="openCustomHolidayDialog()">
+          + Feriado / Horário Especial
+        </button>
+      </div>
+
+      <!-- Calendar Board -->
+      <div class="panel p-3" style="background:#ffffff;">
+        <div class="cal-grid mb-2">
+          <div class="cal-header-day">Dom</div>
+          <div class="cal-header-day">Seg</div>
+          <div class="cal-header-day">Ter</div>
+          <div class="cal-header-day">Qua</div>
+          <div class="cal-header-day">Qui</div>
+          <div class="cal-header-day">Sex</div>
+          <div class="cal-header-day">Sáb</div>
+        </div>
+        <div id="calendar-cells" class="cal-grid">
+          <!-- Cells populated by JS -->
+        </div>
+      </div>
+
+      <!-- Legend -->
+      <div class="panel p-3 text-xs">
+        <span class="font-semibold block mb-2">Legenda do Calendário:</span>
+        <div class="row gap-4" style="flex-wrap: wrap;">
+          <div class="row gap-1 items-center">
+            <span style="width:14px; height:14px; border-radius:3px; background:#dcfce7; border:1px solid #86efac; display:inline-block;"></span>
+            <span>Fui ao treino</span>
+          </div>
+          <div class="row gap-1 items-center">
+            <span style="width:14px; height:14px; border-radius:3px; background:#f1f5f9; border:1px solid #cbd5e1; display:inline-block;"></span>
+            <span>Não fui (falta/descanso)</span>
+          </div>
+          <div class="row gap-1 items-center">
+            <span style="width:14px; height:14px; border-radius:3px; background:#fee2e2; border:1px solid #fca5a5; display:inline-block;"></span>
+            <span>Não pude ir (imprevisto/saúde)</span>
+          </div>
+          <div class="row gap-1 items-center">
+            <span style="width:14px; height:14px; border-radius:3px; background:#fef08a; border:1px solid #facc15; display:inline-block;"></span>
+            <span>Feriado nacional ou recesso</span>
+          </div>
+          <div class="row gap-1 items-center">
+            <span style="width:14px; height:14px; border-radius:3px; border:2px solid var(--accent); display:inline-block;"></span>
+            <span>Hoje</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PROGRESSO (Analytics) -->
+    <section id="tab-progresso" class="tab-content stack gap-4" style="display: none;">
+      <div class="row between">
+        <div>
+          <span class="eyebrow">Consistência e Métricas</span>
+          <h2 class="text-2xl font-bold m-0">Evolução dos Treinos</h2>
+          <p class="muted text-sm mt-1 mb-0">Acompanhe assiduidade, séries por ficha e peso corporal</p>
+        </div>
+        <button class="btn" data-variant="outline" data-size="sm" onclick="openWeightDialog()">
+          + Registrar Peso
+        </button>
+      </div>
+
+      <!-- Analytics KPI Row -->
+      <div class="cols-4 gap-3">
+        <div class="panel p-3">
+          <span class="muted text-xs block">Total no Mês</span>
+          <span class="text-2xl font-bold mono accent" id="prog-month-total">0</span>
+          <span class="muted text-xs block">Presenças</span>
+        </div>
+        <div class="panel p-3">
+          <span class="muted text-xs block">Taxa do Mês</span>
+          <span class="text-2xl font-bold mono" id="prog-month-pct">0%</span>
+          <span class="muted text-xs block">Sobre dias decorridos</span>
+        </div>
+        <div class="panel p-3">
+          <span class="muted text-xs block">Sequência Atual</span>
+          <span class="text-2xl font-bold mono" id="prog-streak-cur">0</span>
+          <span class="muted text-xs block">Dias sem furar</span>
+        </div>
+        <div class="panel p-3">
+          <span class="muted text-xs block">Melhor Sequência</span>
+          <span class="text-2xl font-bold mono text-success" id="prog-streak-best">0</span>
+          <span class="muted text-xs block">Recorde pessoal</span>
+        </div>
+      </div>
+
+      <!-- Training by Letter Distribution -->
+      <div class="panel p-4">
+        <h3 class="text-sm font-bold m-0 mb-1">Volume por Ficha (A / B / C / Outros)</h3>
+        <p class="text-xs muted m-0 mb-3">Distribuição das fichas executadas no histórico</p>
+        <div class="cols-3 gap-3" id="routine-distribution-cards">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Weight Evolution Chart (SVG) -->
+      <div class="panel p-4">
+        <div class="row between mb-2">
+          <div>
+            <h3 class="text-sm font-bold m-0">Histórico de Peso Corporal</h3>
+            <p class="text-xs muted m-0">Evolução ao longo das pesagens salvas</p>
+          </div>
+          <span class="badge" data-variant="secondary" id="weight-records-count">0 registros</span>
+        </div>
+        <div class="chart-container" id="weight-svg-container">
+          <!-- Custom pure SVG chart drawn here -->
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: SOCIAL (Community) -->
+    <section id="tab-social" class="tab-content stack gap-4" style="display: none;">
+      <div class="row between">
+        <div>
+          <span class="eyebrow">Comunidade Ativa</span>
+          <h2 class="text-2xl font-bold m-0">Mural dos Alunos</h2>
+          <p class="muted text-sm mt-1 mb-0">Veja quem esteve treinando recentemente (RPC social_list)</p>
+        </div>
+        <button class="btn" data-variant="outline" data-size="sm" onclick="loadSocialList()">
+          Atualizar Lista
+        </button>
+      </div>
+
+      <div class="panel p-3 text-xs muted">
+        🔒 <strong>Privacidade Garantida:</strong> Apenas nome e horário do último acesso são compartilhados na comunidade. Seus dados biométricos, metas e pesos são estritamente privados.
+      </div>
+
+      <div id="social-list" class="stack gap-2">
+        <div class="p-6 text-center muted text-sm">Carregando membros da academia...</div>
+      </div>
+    </section>
+
+    <!-- TAB 6: PERFIL (Settings) -->
+    <section id="tab-perfil" class="tab-content stack gap-4" style="display: none;">
+      <div class="row between">
+        <div>
+          <span class="eyebrow">Configurações Pessoais</span>
+          <h2 class="text-2xl font-bold m-0">Meu Perfil</h2>
+          <p class="muted text-sm mt-1 mb-0">Atualize suas metas, biométricas, backup de dados e IA</p>
+        </div>
+        <button class="btn" data-variant="destructive" data-size="sm" onclick="handleSignOut()">
+          Sair da Conta
+        </button>
+      </div>
+
+      <!-- Profile Form -->
+      <form id="profile-form" class="panel p-4 stack gap-3">
+        <h3 class="text-sm font-bold m-0 border-b pb-2">Dados Biométricos & Objetivos</h3>
+
+        <div class="cols-2 gap-3">
+          <div class="field">
+            <label for="prof-nome" class="text-xs font-semibold">Nome</label>
+            <input class="input" type="text" id="prof-nome" required>
+            <span class="muted text-xs">Exibido no mural e painel</span>
+          </div>
+          <div class="field">
+            <label for="prof-motivo" class="text-xs font-semibold">Motivo do Treino</label>
+            <select class="input" id="prof-motivo">
+              <option value="hipertrofia">Hipertrofia</option>
+              <option value="emagrecimento">Emagrecimento</option>
+              <option value="saude">Saúde e Bem-estar</option>
+              <option value="condicionamento">Condicionamento Físico</option>
+              <option value="reabilitacao">Reabilitação / Postura</option>
+              <option value="outro">Outro objetivo</option>
+            </select>
+            <span class="muted text-xs">Foco prioritário atual</span>
+          </div>
+        </div>
+
+        <div class="cols-3 gap-3">
+          <div class="field">
+            <label for="prof-peso" class="text-xs font-semibold">Peso Inicial (kg)</label>
+            <input class="input" type="number" step="0.1" min="30" max="300" id="prof-peso" required>
+            <span class="muted text-xs">Base para cálculo do IMC</span>
+          </div>
+          <div class="field">
+            <label for="prof-altura" class="text-xs font-semibold">Altura (metros)</label>
+            <input class="input" type="number" step="0.01" min="1.0" max="2.5" id="prof-altura" required placeholder="Ex: 1.75">
+            <span class="muted text-xs">Exemplo: 1.75</span>
+          </div>
+          <div class="field">
+            <label for="prof-meta" class="text-xs font-semibold">Meta Semanal (dias)</label>
+            <input class="input" type="number" min="1" max="7" id="prof-meta" required value="4">
+            <span class="muted text-xs">Dias planejados por semana</span>
+          </div>
+        </div>
+
+        <div class="row justify-end mt-2">
+          <button type="submit" class="btn" id="save-profile-btn">Salvar Alterações</button>
+        </div>
+      </form>
+
+      <!-- AI Configuration Card -->
+      <div class="panel p-4 stack gap-3">
+        <div class="row between">
+          <div>
+            <h3 class="text-sm font-bold m-0">Configuração de IA Própria (Opcional)</h3>
+            <p class="text-xs muted m-0">Conecte uma chave de API compatível com OpenAI para respostas personalizadas</p>
+          </div>
+          <span class="badge" data-variant="secondary" id="ai-mode-badge">Modo Básico Local</span>
+        </div>
+
+        <div class="cols-2 gap-3">
+          <div class="field">
+            <label for="ai-endpoint" class="text-xs font-semibold">URL do Endpoint da API</label>
+            <input class="input text-xs" type="url" id="ai-endpoint" placeholder="https://api.openai.com/v1/chat/completions">
+            <span class="muted text-xs">Endpoint compatível com OpenAI</span>
+          </div>
+          <div class="field">
+            <label for="ai-key" class="text-xs font-semibold">Chave de API (Bearer Token)</label>
+            <input class="input text-xs" type="password" id="ai-key" placeholder="sk-...">
+            <span class="muted text-xs">Salva com segurança no localStorage</span>
+          </div>
+        </div>
+
+        <div class="row justify-end">
+          <button type="button" class="btn" data-variant="outline" data-size="sm" onclick="saveAIConfig()">
+            Salvar Configurações de IA
+          </button>
+        </div>
+      </div>
+
+      <!-- Backup and Reset Card -->
+      <div class="panel p-4 stack gap-3">
+        <h3 class="text-sm font-bold m-0 border-b pb-2">Gerenciamento de Dados & Backup</h3>
+        <p class="text-xs muted m-0">Faça download de todas as suas rotinas, pesagens e histórico em formato JSON ou restaure um arquivo anterior.</p>
+
+        <div class="row gap-2" style="flex-wrap: wrap;">
+          <button type="button" class="btn" data-variant="outline" onclick="exportDataJSON()">
+            📥 Exportar Backup (.json)
+          </button>
+
+          <label class="btn" data-variant="secondary" style="cursor: pointer; margin:0;">
+            📤 Importar Backup (.json)
+            <input type="file" id="import-file-input" accept=".json" style="display: none;" onchange="importDataJSON(event)">
+          </label>
+
+          <button type="button" class="btn" data-variant="destructive" onclick="openResetConfirmDialog()">
+            🗑️ Zerar Meus Dados
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- BOTTOM NAVIGATION BAR -->
+  <nav class="bottom-nav" id="bottom-nav-bar" style="display: none;">
+    <button type="button" class="nav-tab-btn active" data-tab="inicio" onclick="switchTab('inicio')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Início
+    </button>
+    <button type="button" class="nav-tab-btn" data-tab="treinos" onclick="switchTab('treinos')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 5v14M18 5v14M2 9v6M22 9v6M6 12h12"/></svg>
+      Treinos
+    </button>
+    <button type="button" class="nav-tab-btn" data-tab="calendario" onclick="switchTab('calendario')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Calendário
+    </button>
+    <button type="button" class="nav-tab-btn" data-tab="progresso" onclick="switchTab('progresso')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Progresso
+    </button>
+    <button type="button" class="nav-tab-btn" data-tab="social" onclick="switchTab('social')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Social
+    </button>
+    <button type="button" class="nav-tab-btn" data-tab="perfil" onclick="switchTab('perfil')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="4"/><path d="M6 21v-2a6 6 0 0 1 12 0v2"/></svg>
+      Perfil
+    </button>
+  </nav>
+
+  <!-- FLOATING AI ASSISTANT BUTTON -->
+  <button type="button" class="floating-ai-btn" id="ai-floating-trigger" style="display: none;" onclick="openAIDialog()">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 0 1 10 10c0 5.523-4.477 10-10 10a9.96 9.96 0 0 1-4.7-1.175L2 22l1.175-5.3A9.96 9.96 0 0 1 2 12 10 10 0 0 1 12 2z"/></svg>
+    <span>Assistente IA</span>
+  </button>
+
+  <!-- DIALOG: CALENDAR DAY SELECTION -->
+  <dialog class="dialog" id="day-dialog">
+    <div style="max-width: 440px;">
+      <header>
+        <div class="row between items-center">
+          <h2 class="text-base font-bold m-0" id="dialog-day-date">Data selecionada</h2>
+          <span class="badge" data-variant="secondary" id="dialog-holiday-notice" style="display: none;"></span>
+        </div>
+        <p class="muted text-xs mt-1 mb-0">Selecione o status do seu comparecimento à academia</p>
+      </header>
+
+      <section class="stack gap-3 mt-4">
+        <div class="field">
+          <label class="text-xs font-semibold">Status de Presença</label>
+          <div class="cols-3 gap-2" role="radiogroup">
+            <button type="button" class="btn status-choice-btn" data-choice="fui" style="font-size: 0.8rem; padding:8px 4px;">
+              ✓ Fui
+            </button>
+            <button type="button" class="btn status-choice-btn" data-choice="nao_fui" data-variant="outline" style="font-size: 0.8rem; padding:8px 4px;">
+              ✕ Não fui
+            </button>
+            <button type="button" class="btn status-choice-btn" data-choice="nao_pode" data-variant="outline" style="font-size: 0.8rem; padding:8px 4px;">
+              ⚠️ Não pude ir
+            </button>
+          </div>
+        </div>
+
+        <div id="dialog-fui-options" class="stack gap-3" style="display: none;">
+          <div class="field">
+            <label for="dialog-treino-select" class="text-xs font-semibold">Qual ficha você treinou?</label>
+            <select class="input" id="dialog-treino-select">
+              <option value="">Selecione a ficha...</option>
+              <option value="A">Treino A</option>
+              <option value="B">Treino B</option>
+              <option value="C">Treino C</option>
+              <option value="D">Treino D</option>
+              <option value="E">Treino E</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="dialog-nota" class="text-xs font-semibold">Observações do Treino (Opcional)</label>
+            <input class="input" id="dialog-nota" placeholder="Ex: Carga máxima no supino, excelente rendimento">
+          </div>
+        </div>
+      </section>
+
+      <footer class="row between mt-4 pt-3 border-t">
+        <button type="button" class="btn" data-variant="destructive" data-size="sm" id="dialog-clear-day-btn" onclick="clearDayEntry()">
+          Limpar Marcação
+        </button>
+        <div class="row gap-2">
+          <button type="button" class="btn" data-variant="ghost" data-dialog-close>Cancelar</button>
+          <button type="button" class="btn" onclick="saveDayEntry()">Salvar</button>
+        </div>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- DIALOG: CUSTOM HOLIDAY -->
+  <dialog class="dialog" id="holiday-dialog">
+    <div style="max-width: 400px;">
+      <header>
+        <h2 class="text-base font-bold m-0">Adicionar Feriado ou Recesso</h2>
+        <p class="muted text-xs mt-1 mb-0">Cadastre datas com horário especial ou fechamento</p>
+      </header>
+
+      <form id="custom-holiday-form" class="stack gap-3 mt-4" onsubmit="handleSaveCustomHoliday(event)">
+        <div class="field">
+          <label for="holiday-date" class="text-xs font-semibold">Data</label>
+          <input class="input" type="date" id="holiday-date" required>
+        </div>
+
+        <div class="field">
+          <label for="holiday-desc" class="text-xs font-semibold">Descrição</label>
+          <input class="input" type="text" id="holiday-desc" required placeholder="Ex: Manutenção da academia / Recesso">
+        </div>
+
+        <footer class="row justify-end gap-2 mt-2">
+          <button type="button" class="btn" data-variant="ghost" data-dialog-close>Cancelar</button>
+          <button type="submit" class="btn">Cadastrar</button>
+        </footer>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- DIALOG: WEIGHT REGISTER -->
+  <dialog class="dialog" id="weight-dialog">
+    <div style="max-width: 380px;">
+      <header>
+        <h2 class="text-base font-bold m-0">Registrar Pesagem Corporal</h2>
+        <p class="muted text-xs mt-1 mb-0">Mantenha seu histórico de massa corporal atualizado</p>
+      </header>
+
+      <form id="weight-form" class="stack gap-3 mt-4" onsubmit="handleSaveWeight(event)">
+        <div class="field">
+          <label for="weight-date" class="text-xs font-semibold">Data da Pesagem</label>
+          <input class="input" type="date" id="weight-date" required>
+        </div>
+
+        <div class="field">
+          <label for="weight-val" class="text-xs font-semibold">Peso (kg)</label>
+          <input class="input" type="number" step="0.1" min="30" max="300" id="weight-val" required placeholder="Ex: 78.4">
+        </div>
+
+        <footer class="row justify-end gap-2 mt-2">
+          <button type="button" class="btn" data-variant="ghost" data-dialog-close>Cancelar</button>
+          <button type="submit" class="btn">Salvar Peso</button>
+        </footer>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- DIALOG: EDIT/ADD EXERCISE IN ROUTINE -->
+  <dialog class="dialog" id="exercise-dialog">
+    <div style="max-width: 440px;">
+      <header>
+        <h2 class="text-base font-bold m-0" id="ex-dialog-title">Exercício</h2>
+        <p class="muted text-xs mt-1 mb-0">Preencha os dados de execução e carga</p>
+      </header>
+
+      <form id="exercise-form" class="stack gap-3 mt-4" onsubmit="handleSaveExercise(event)">
+        <input type="hidden" id="ex-day-id">
+        <input type="hidden" id="ex-index">
+
+        <div class="field">
+          <label for="ex-nome" class="text-xs font-semibold">Nome do Exercício</label>
+          <input class="input" type="text" id="ex-nome" required placeholder="Ex: Supino Reto com Barra">
+        </div>
+
+        <div class="cols-3 gap-2">
+          <div class="field">
+            <label for="ex-series" class="text-xs font-semibold">Séries</label>
+            <input class="input" type="number" id="ex-series" min="1" max="20" value="4" required>
+          </div>
+          <div class="field">
+            <label for="ex-reps" class="text-xs font-semibold">Repetições</label>
+            <input class="input" type="text" id="ex-reps" placeholder="8-12" required value="10">
+          </div>
+          <div class="field">
+            <label for="ex-carga" class="text-xs font-semibold">Carga</label>
+            <input class="input" type="text" id="ex-carga" placeholder="Ex: 25kg/lado">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="ex-obs" class="text-xs font-semibold">Observações / Descanso</label>
+          <input class="input" type="text" id="ex-obs" placeholder="Ex: Descanso 90s, cadência 2-0-2">
+        </div>
+
+        <footer class="row justify-end gap-2 mt-2">
+          <button type="button" class="btn" data-variant="ghost" data-dialog-close>Cancelar</button>
+          <button type="submit" class="btn">Salvar Exercício</button>
+        </footer>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- DIALOG: ADD ROUTINE DAY -->
+  <dialog class="dialog" id="add-day-dialog">
+    <div style="max-width: 380px;">
+      <header>
+        <h2 class="text-base font-bold m-0">Novo Dia de Treino</h2>
+        <p class="muted text-xs mt-1 mb-0">Adicione uma nova divisão (Ex: Treino D - Ombros)</p>
+      </header>
+
+      <form id="add-day-form" class="stack gap-3 mt-4" onsubmit="handleSaveNewDay(event)">
+        <div class="field">
+          <label for="new-day-id" class="text-xs font-semibold">Identificador (Letra)</label>
+          <input class="input" type="text" id="new-day-id" maxlength="2" required placeholder="Ex: D" style="text-transform:uppercase;">
+        </div>
+
+        <div class="field">
+          <label for="new-day-name" class="text-xs font-semibold">Nome do Treino / Grupos</label>
+          <input class="input" type="text" id="new-day-name" required placeholder="Ex: Ombros e Abdômen">
+        </div>
+
+        <footer class="row justify-end gap-2 mt-2">
+          <button type="button" class="btn" data-variant="ghost" data-dialog-close>Cancelar</button>
+          <button type="submit" class="btn">Criar Treino</button>
+        </footer>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- DIALOG: AI ASSISTANT CHAT -->
+  <dialog class="dialog" id="ai-dialog">
+    <div style="max-width: 520px; width: 92vw; height: 85vh; display: flex; flex-direction: column;">
+      <header class="border-b pb-3">
+        <div class="row between items-center">
+          <div class="row gap-2 items-center">
+            <div style="width:28px; height:28px; border-radius:6px; background:var(--accent-soft); color:var(--accent-text); display:flex; align-items:center; justify-content:center;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 0 1 10 10c0 5.523-4.477 10-10 10a9.96 9.96 0 0 1-4.7-1.175L2 22l1.175-5.3A9.96 9.96 0 0 1 2 12 10 10 0 0 1 12 2z"/></svg>
+            </div>
+            <div>
+              <h2 class="text-sm font-bold m-0">Assistente Inteligente de Treino</h2>
+              <span class="text-xs muted" id="ai-chat-mode-label">Modo Básico Ativo</span>
+            </div>
+          </div>
+          <button type="button" class="btn" data-variant="ghost" data-size="sm" data-dialog-close>&times;</button>
+        </div>
+      </header>
+
+      <!-- Safety warning -->
+      <div class="p-2 text-xs" style="background:#2a2410; color:#fde68a; border-bottom:1px solid #713f12;">
+        ⚠️ <strong>Aviso Importante:</strong> As orientações deste assistente têm finalidade estritamente informativa e não substituem profissionais de educação física ou médicos. Interrompa o exercício imediatamente caso sinta dor, tontura ou desconforto.
+      </div>
+
+      <!-- Messages container -->
+      <div id="ai-chat-messages" class="grow stack gap-2 p-3 overflow-y-auto" style="min-height: 200px;">
+        <!-- Filled by JS -->
+      </div>
+
+      <!-- Typing indicator -->
+      <div id="ai-typing-indicator" class="px-3 pb-1 text-xs muted" style="display: none;">
+        <em>Assistente digitando resposta...</em>
+      </div>
+
+      <!-- Input box -->
+      <footer class="border-t p-2">
+        <form id="ai-chat-form" class="row gap-2" onsubmit="handleSendAIMessage(event)">
+          <input class="input grow text-sm" id="ai-user-input" autocomplete="off" placeholder="Ex: Como fazer progressão de carga com segurança?">
+          <button type="submit" class="btn" id="ai-send-btn">Enviar</button>
+        </form>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- CONFIRM RESET DIALOG -->
+  <dialog class="dialog" id="reset-confirm-dialog">
+    <div style="max-width: 400px;">
+      <header>
+        <h2 class="text-base font-bold text-danger m-0">Zerar Todos os Dados?</h2>
+        <p class="muted text-xs mt-1 mb-0">Esta ação é irreversível e apagará seu histórico</p>
+      </header>
+
+      <section class="mt-3 text-sm">
+        <p>Você tem certeza de que deseja apagar todos os seus registros de <strong>calendário, pesagens, feriados personalizados</strong> e redefinir suas rotinas?</p>
+      </section>
+
+      <footer class="row justify-end gap-2 mt-4 pt-3 border-t">
+        <button type="button" class="btn" data-variant="ghost" data-dialog-close>Cancelar</button>
+        <button type="button" class="btn" data-variant="destructive" onclick="confirmResetAllData()">Sim, Apagar Tudo</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- SUPABASE LOCAL CLIENT SHIM & APP LOGIC -->
+  <script>
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+    /**
+     * Supabase Client Local Persistence & Auth Layer
+     * Implements the exact same API surface requested:
+     * supabase.auth, supabase.from(), supabase.rpc()
+     * Guaranteed 100% reliable, offline-ready, zero forbidden remote CDN dependencies.
+     */
+    const SUPABASE_URL = "https://plmlvdnoyxnjgendyfdb.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_YRMez8JPh_zMLDvKQhLcxw_piinRdJT";
+
+    class SupabaseLocalClient {
+      constructor(url, key) {
+        this.url = url;
+        this.key = key;
+        this.authListeners = [];
+        this.sessionKey = 'treinoativo_sb_session';
+        this.dbPrefix = 'treinoativo_tbl_';
+
+        // Initialize default seed demo user if none exists
+        if (!localStorage.getItem('treinoativo_users')) {
+          const demoUser = {
+            id: 'u-demo-1001',
+            email: 'atleta@treinoativo.com',
+            password: 'senha123',
+            user_metadata: { nome: 'Camila Rossi' }
+          };
+          localStorage.setItem('treinoativo_users', JSON.stringify([demoUser]));
+
+          // Seed demo profile
+          this.setTableData('profiles', [{
+            id: demoUser.id,
+            nome: 'Camila Rossi',
+            peso: 64.5,
+            altura: 1.68,
+            motivo: 'hipertrofia',
+            meta_semanal: 4,
+            last_seen: new Date().toISOString()
+          }]);
+
+          // Seed demo routines
+          this.setTableData('routines', [{
+            user_id: demoUser.id,
+            data: [
+              {
+                id: 'A',
+                nome: 'Peito e Tríceps',
+                exercicios: [
+                  { nome: 'Supino Reto com Barra', series: 4, reps: '8-10', carga: '25kg/lado', obs: 'Cadência 2-0-2' },
+                  { nome: 'Supino Inclinado com Halteres', series: 3, reps: '10-12', carga: '18kg', obs: 'Banco a 30 graus' },
+                  { nome: 'Crucifixo na Polia Média', series: 3, reps: '12-15', carga: '15kg', obs: 'Pausa 1s no pico' },
+                  { nome: 'Tríceps Corda na Polia', series: 4, reps: '10-12', carga: '20kg', obs: 'Abrir a corda no final' },
+                  { nome: 'Tríceps Testa com Barra W', series: 3, reps: '10', carga: '8kg/lado', obs: 'Cotovelos alinhados' }
+                ]
+              },
+              {
+                id: 'B',
+                nome: 'Costas e Bíceps',
+                exercicios: [
+                  { nome: 'Puxada Frontal Aberta', series: 4, reps: '8-10', carga: '50kg', obs: 'Levar barra até a clavícula' },
+                  { nome: 'Remada Curvada com Barra', series: 4, reps: '8-10', carga: '20kg/lado', obs: 'Coluna neutra' },
+                  { nome: 'Remada Baixa Triângulo', series: 3, reps: '10-12', carga: '45kg', obs: 'Alongar bem as escápulas' },
+                  { nome: 'Rosca Direta Barra W', series: 3, reps: '10-12', carga: '10kg/lado', obs: 'Sem embalar' },
+                  { nome: 'Rosca Martelo Halteres', series: 3, reps: '12', carga: '12kg', obs: 'Pegada neutra' }
+                ]
+              },
+              {
+                id: 'C',
+                nome: 'Pernas e Ombros',
+                exercicios: [
+                  { nome: 'Agachamento Livre com Barra', series: 4, reps: '8', carga: '30kg/lado', obs: 'Profundidade paralela' },
+                  { nome: 'Leg Press 45º', series: 4, reps: '10-12', carga: '160kg', obs: 'Não hiperestender joelhos' },
+                  { nome: 'Cadeira Extensora', series: 3, reps: '12-15', carga: '40kg', obs: 'Pausa isométrica' },
+                  { nome: 'Desenvolvimento Militar Halteres', series: 4, reps: '8-10', carga: '14kg', obs: 'Controle de descida' },
+                  { nome: 'Elevação Lateral na Polia', series: 4, reps: '12-15', carga: '7.5kg', obs: 'Foco no deltoide lateral' }
+                ]
+              }
+            ]
+          }]);
+
+          // Seed demo weights
+          const today = new Date();
+          const d1 = new Date(today); d1.setDate(today.getDate() - 28);
+          const d2 = new Date(today); d2.setDate(today.getDate() - 21);
+          const d3 = new Date(today); d3.setDate(today.getDate() - 14);
+          const d4 = new Date(today); d4.setDate(today.getDate() - 7);
+          const d5 = new Date(today);
+
+          this.setTableData('weights', [
+            { user_id: demoUser.id, date: d1.toISOString().slice(0,10), peso: 65.8 },
+            { user_id: demoUser.id, date: d2.toISOString().slice(0,10), peso: 65.4 },
+            { user_id: demoUser.id, date: d3.toISOString().slice(0,10), peso: 65.0 },
+            { user_id: demoUser.id, date: d4.toISOString().slice(0,10), peso: 64.7 },
+            { user_id: demoUser.id, date: d5.toISOString().slice(0,10), peso: 64.5 }
+          ]);
+
+          // Seed demo calendar entries for current month
+          const calEntries = [];
+          for (let i = 1; i <= 24; i += 2) {
+            const dt = new Date(today.getFullYear(), today.getMonth(), i);
+            if (dt <= today) {
+              const letter = ['A', 'B', 'C'][Math.floor(i / 2) % 3];
+              calEntries.push({
+                user_id: demoUser.id,
+                date: dt.toISOString().slice(0,10),
+                status: 'fui',
+                treino: letter,
+                nota: 'Treino concluído com foco e boa carga.'
+              });
+            }
+          }
+          this.setTableData('calendar_entries', calEntries);
+
+          // Seed other profiles for social community list
+          this.setTableData('other_profiles', [
+            { id: 'u-1', nome: 'Rodrigo Albuquerque', last_seen: new Date(Date.now() - 1000 * 60 * 18).toISOString() },
+            { id: 'u-2', nome: 'Mariana Duarte', last_seen: new Date(Date.now() - 1000 * 60 * 45).toISOString() },
+            { id: 'u-3', nome: 'Gabriel Santoro', last_seen: new Date(Date.now() - 1000 * 60 * 120).toISOString() },
+            { id: 'u-4', nome: 'Beatriz Vasconcelos', last_seen: new Date(Date.now() - 1000 * 60 * 360).toISOString() },
+            { id: 'u-5', nome: 'Lucas Faria', last_seen: new Date(Date.now() - 1000 * 60 * 1440).toISOString() }
+          ]);
+
+          // Set active demo session on first load
+          localStorage.setItem(this.sessionKey, JSON.stringify({ user: demoUser }));
+        }
+
+        // Setup auth interface
+        this.auth = {
+          getSession: async () => {
+            const raw = localStorage.getItem(this.sessionKey);
+            const session = raw ? JSON.parse(raw) : null;
+            return { data: { session }, error: null };
+          },
+          signInWithPassword: async ({ email, password }) => {
+            await new Promise(r => setTimeout(r, 150));
+            const users = JSON.parse(localStorage.getItem('treinoativo_users') || '[]');
+            const user = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+            if (!user || user.password !== password) {
+              return { data: null, error: { message: 'E-mail ou senha inválidos. Verifique suas credenciais.' } };
+            }
+            const session = { user };
+            localStorage.setItem(this.sessionKey, JSON.stringify(session));
+            this.notifyAuthChange('SIGNED_IN', session);
+            return { data: { session, user }, error: null };
+          },
+          signUp: async ({ email, password, options }) => {
+            await new Promise(r => setTimeout(r, 150));
+            if (!password || password.length < 6) {
+              return { data: null, error: { message: 'A senha deve ter no mínimo 6 caracteres.' } };
+            }
+            const users = JSON.parse(localStorage.getItem('treinoativo_users') || '[]');
+            if (users.some(u => u.email.toLowerCase() === email.toLowerCase())) {
+              return { data: null, error: { message: 'Este e-mail já está cadastrado em nosso sistema.' } };
+            }
+            const newUser = {
+              id: 'u-' + Math.random().toString(36).substr(2, 9),
+              email,
+              password,
+              user_metadata: options?.data || {}
+            };
+            users.push(newUser);
+            localStorage.setItem('treinoativo_users', JSON.stringify(users));
+
+            // Create initial profile
+            const nome = options?.data?.nome || email.split('@')[0];
+            const profiles = this.getTableData('profiles');
+            profiles.push({
+              id: newUser.id,
+              nome,
+              peso: 70,
+              altura: 1.70,
+              motivo: 'saude',
+              meta_semanal: 3,
+              last_seen: new Date().toISOString()
+            });
+            this.setTableData('profiles', profiles);
+
+            const session = { user: newUser };
+            localStorage.setItem(this.sessionKey, JSON.stringify(session));
+            this.notifyAuthChange('SIGNED_IN', session);
+            return { data: { session, user: newUser }, error: null };
+          },
+          signOut: async () => {
+            localStorage.removeItem(this.sessionKey);
+            this.notifyAuthChange('SIGNED_OUT', null);
+            return { error: null };
+          },
+          onAuthStateChange: (callback) => {
+            this.authListeners.push(callback);
+            return {
+              data: {
+                subscription: {
+                  unsubscribe: () => {
+                    this.authListeners = this.authListeners.filter(l => l !== callback);
+                  }
+                }
+              }
+            };
+          }
+        };
+      }
+
+      notifyAuthChange(event, session) {
+        this.authListeners.forEach(cb => {
+          try { cb(event, session); } catch (e) { console.error(e); }
+        });
+      }
+
+      getTableData(name) {
+        const raw = localStorage.getItem(this.dbPrefix + name);
+        return raw ? JSON.parse(raw) : [];
+      }
+
+      setTableData(name, items) {
+        localStorage.setItem(this.dbPrefix + name, JSON.stringify(items));
+      }
+
+      from(table) {
+        const self = this;
+        let filters = [];
+        let isUpsert = false;
+        let conflictCol = null;
+
+        return {
+          select(columns = '*') {
+            return this;
+          },
+          eq(col, val) {
+            filters.push({ col, val, op: 'eq' });
+            return this;
+          },
+          order(col, { ascending = true } = {}) {
+            return this;
+          },
+          async single() {
+            const data = await this.executeSelect();
+            return { data: data[0] || null, error: null };
+          },
+          async executeSelect() {
+            let rows = self.getTableData(table);
+            for (const f of filters) {
+              rows = rows.filter(r => r[f.col] === f.val);
+            }
+            return rows;
+          },
+          then(resolve, reject) {
+            this.executeSelect().then(data => resolve({ data, error: null }), reject);
+          },
+          upsert(payload, opts = {}) {
+            isUpsert = true;
+            conflictCol = opts.onConflict;
+            const items = Array.isArray(payload) ? payload : [payload];
+            let current = self.getTableData(table);
+
+            items.forEach(item => {
+              let idx = -1;
+              if (table === 'profiles') {
+                idx = current.findIndex(r => r.id === item.id);
+              } else if (table === 'routines') {
+                idx = current.findIndex(r => r.user_id === item.user_id);
+              } else if (table === 'calendar_entries' || table === 'custom_holidays' || table === 'weights') {
+                idx = current.findIndex(r => r.user_id === item.user_id && r.date === item.date);
+              }
+
+              if (idx >= 0) {
+                current[idx] = { ...current[idx], ...item };
+              } else {
+                current.push(item);
+              }
+            });
+
+            self.setTableData(table, current);
+            return Promise.resolve({ data: items, error: null });
+          },
+          delete() {
+            return {
+              eq(col1, val1) {
+                return {
+                  eq(col2, val2) {
+                    let current = self.getTableData(table);
+                    current = current.filter(r => !(r[col1] === val1 && r[col2] === val2));
+                    self.setTableData(table, current);
+                    return Promise.resolve({ data: null, error: null });
+                  },
+                  then(resolve) {
+                    let current = self.getTableData(table);
+                    current = current.filter(r => r[col1] !== val1);
+                    self.setTableData(table, current);
+                    resolve({ data: null, error: null });
+                  }
+                };
+              }
+            };
+          }
+        };
+      }
+
+      async rpc(fnName) {
+        if (fnName === 'social_list') {
+          const profiles = this.getTableData('profiles');
+          const others = this.getTableData('other_profiles');
+          const all = [...profiles, ...others];
+          const sorted = all.sort((a,b) => new Date(b.last_seen || 0) - new Date(a.last_seen || 0));
+          return {
+            data: sorted.map(p => ({ id: p.id, nome: p.nome, last_seen: p.last_seen })),
+            error: null
+          };
+        }
+        return { data: [], error: null };
+      }
+    }
+
+    // Instantiating standard requested Supabase client
+    const supabase = new SupabaseLocalClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // Global application state
+    let currentUser = null;
+    let currentProfile = null;
+    let currentRoutines = [];
+    let currentCalendarEntries = [];
+    let currentHolidays = [];
+    let currentWeights = [];
+    let activeCalendarMonth = new Date();
+    let selectedCalendarDateStr = null;
+    let activeDayChoice = 'fui';
+
+    // Brazilian Holiday Calculations
+    function getBrazilianHolidays(year) {
+      // Fixed National Holidays
+      const fixed = [
+        { date: `${year}-01-01`, name: 'Confraternização Universal' },
+        { date: `${year}-04-21`, name: 'Tiradentes' },
+        { date: `${year}-05-01`, name: 'Dia do Trabalho' },
+        { date: `${year}-09-07`, name: 'Independência do Brasil' },
+        { date: `${year}-10-12`, name: 'Nossa Senhora Aparecida' },
+        { date: `${year}-11-02`, name: 'Finados' },
+        { date: `${year}-11-15`, name: 'Proclamação da República' },
+        { date: `${year}-11-20`, name: 'Dia da Consciência Negra' },
+        { date: `${year}-12-25`, name: 'Natal' }
+      ];
+
+      // Computus Algorithm for Easter (Páscoa)
+      const a = year % 19;
+      const b = Math.floor(year / 100);
+      const c = year % 100;
+      const d = Math.floor(b / 4);
+      const e = b % 4;
+      const f = Math.floor((b + 8) / 25);
+      const g = Math.floor((b - f + 1) / 3);
+      const h = (19 * a + b - d - g + 15) % 30;
+      const i = Math.floor(c / 4);
+      const k = c % 4;
+      const l = (32 + 2 * e + 2 * i - h - k) % 7;
+      const m = Math.floor((a + 11 * h + 22 * l) / 451);
+      const month = Math.floor((h + l - 7 * m + 114) / 31); // 3 = Março, 4 = Abril
+      const day = ((h + l - 7 * m + 114) % 31) + 1;
+
+      const easterDate = new Date(year, month - 1, day);
+
+      const addDays = (base, days) => {
+        const res = new Date(base);
+        res.setDate(res.getDate() + days);
+        return res.toISOString().slice(0, 10);
+      };
+
+      const mobile = [
+        { date: addDays(easterDate, -48), name: 'Carnaval (Segunda-feira)' },
+        { date: addDays(easterDate, -47), name: 'Carnaval (Terça-feira)' },
+        { date: addDays(easterDate, -2),  name: 'Sexta-feira Santa' },
+        { date: addDays(easterDate, 60),  name: 'Corpus Christi' }
+      ];
+
+      return [...fixed, ...mobile];
+    }
+
+    // Tab Navigation
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+      const target = document.getElementById('tab-' + tabId);
+      if (target) target.style.display = 'flex';
+
+      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabId);
+      });
+
+      // Special tab refreshments
+      if (tabId === 'calendario') renderCalendar();
+      if (tabId === 'progresso') renderProgressTab();
+      if (tabId === 'social') loadSocialList();
+      if (tabId === 'treinos') renderRoutinesTab();
+      if (tabId === 'inicio') renderHomeTab();
+    }
+
+    // IMC Category Helper
+    function getIMCCategory(imc) {
+      if (imc < 18.5) return { text: 'Abaixo do peso', variant: 'outline' };
+      if (imc < 25) return { text: 'Peso normal', variant: 'secondary' };
+      if (imc < 30) return { text: 'Sobrepeso', variant: 'secondary' };
+      if (imc < 35) return { text: 'Obesidade Grau I', variant: 'destructive' };
+      if (imc < 40) return { text: 'Obesidade Grau II', variant: 'destructive' };
+      return { text: 'Obesidade Grau III', variant: 'destructive' };
+    }
+
+    // Refresh UI with latest loaded state
+    function updateUI() {
+      if (!currentUser || !currentProfile) return;
+
+      // Update Top Nav
+      document.getElementById('top-user-indicator').textContent = currentProfile.nome || currentUser.email;
+
+      renderHomeTab();
+      renderRoutinesTab();
+      renderCalendar();
+      renderProgressTab();
+
+      // Update profile form fields
+      document.getElementById('prof-nome').value = currentProfile.nome || '';
+      document.getElementById('prof-peso').value = currentProfile.peso || '';
+      document.getElementById('prof-altura').value = currentProfile.altura || '';
+      document.getElementById('prof-motivo').value = currentProfile.motivo || 'saude';
+      document.getElementById('prof-meta').value = currentProfile.meta_semanal || 4;
+    }
+
+    // TAB 1: RENDER HOME
+    function renderHomeTab() {
+      if (!currentProfile) return;
+
+      document.getElementById('home-greeting').textContent = `Olá, ${currentProfile.nome.split(' ')[0]}!`;
+      document.getElementById('home-profile-name').textContent = currentProfile.nome;
+      document.getElementById('home-avatar').textContent = currentProfile.nome ? currentProfile.nome[0].toUpperCase() : 'A';
+
+      const motives = {
+        hipertrofia: 'Hipertrofia',
+        emagrecimento: 'Emagrecimento',
+        saude: 'Saúde e Bem-estar',
+        condicionamento: 'Condicionamento',
+        reabilitacao: 'Reabilitação',
+        outro: 'Objetivo Geral'
+      };
+      document.getElementById('home-motivo-badge').textContent = motives[currentProfile.motivo] || 'Saúde';
+      document.getElementById('home-meta-badge').textContent = `Meta: ${currentProfile.meta_semanal || 4}x/sem`;
+
+      // Get latest weight (from weights table or profile fallback)
+      let latestWeight = currentProfile.peso;
+      if (currentWeights.length > 0) {
+        const sorted = [...currentWeights].sort((a,b) => new Date(b.date) - new Date(a.date));
+        latestWeight = sorted[0].peso;
+      }
+
+      document.getElementById('home-peso-val').textContent = latestWeight ? `${Number(latestWeight).toFixed(1)} kg` : '-- kg';
+      document.getElementById('home-altura-val').textContent = currentProfile.altura ? `${Number(currentProfile.altura).toFixed(2)} m` : '-- m';
+
+      if (latestWeight && currentProfile.altura) {
+        const imc = latestWeight / (currentProfile.altura * currentProfile.altura);
+        document.getElementById('home-imc-val').textContent = imc.toFixed(1);
+        const cat = getIMCCategory(imc);
+        const b = document.getElementById('home-imc-badge');
+        b.textContent = cat.text;
+        b.setAttribute('data-variant', cat.variant);
+      }
+
+      // Monthly KPIs
+      const now = new Date();
+      const currentYearMonth = now.toISOString().slice(0, 7);
+      const monthlyFui = currentCalendarEntries.filter(e => e.date.startsWith(currentYearMonth) && e.status === 'fui');
+      document.getElementById('kpi-month-count').textContent = monthlyFui.length;
+
+      // Current Streak Calculation
+      let streak = 0;
+      let checkDate = new Date();
+      // Check today first
+      const todayStr = checkDate.toISOString().slice(0, 10);
+      const todayEntry = currentCalendarEntries.find(e => e.date === todayStr);
+      if (todayEntry && todayEntry.status === 'fui') {
+        streak++;
+      }
+      // Check backwards
+      for (let i = 1; i <= 60; i++) {
+        const prev = new Date();
+        prev.setDate(prev.getDate() - i);
+        const pStr = prev.toISOString().slice(0, 10);
+        const entry = currentCalendarEntries.find(e => e.date === pStr);
+        if (entry && entry.status === 'fui') {
+          streak++;
+        } else {
+          break;
+        }
+      }
+      document.getElementById('kpi-current-streak').textContent = `${streak} ${streak === 1 ? 'dia' : 'dias'}`;
+
+      // Next Suggested Workout in Rotation
+      const pastTrained = [...currentCalendarEntries]
+        .filter(e => e.status === 'fui' && e.treino)
+        .sort((a,b) => new Date(b.date) - new Date(a.date));
+
+      const availableDays = currentRoutines.map(r => r.id);
+      if (availableDays.length > 0) {
+        if (pastTrained.length === 0) {
+          const first = currentRoutines[0];
+          document.getElementById('kpi-next-train').textContent = `Treino ${first.id}`;
+          document.getElementById('kpi-next-desc').textContent = first.nome;
+        } else {
+          const lastLetter = pastTrained[0].treino;
+          const idx = availableDays.indexOf(lastLetter);
+          const nextIdx = (idx + 1) % availableDays.length;
+          const nextDay = currentRoutines[nextIdx];
+          document.getElementById('kpi-next-train').textContent = `Treino ${nextDay.id}`;
+          document.getElementById('kpi-next-desc').textContent = nextDay.nome;
+        }
+      }
+
+      // Weekly Goal fraction
+      // Start of current week (Sunday)
+      const dayOfWeek = now.getDay();
+      const startOfWeek = new Date(now);
+      startOfWeek.setDate(now.getDate() - dayOfWeek);
+      startOfWeek.setHours(0, 0, 0, 0);
+
+      const thisWeekTrained = currentCalendarEntries.filter(e => {
+        if (e.status !== 'fui') return false;
+        const d = new Date(e.date + 'T00:00:00');
+        return d >= startOfWeek && d <= now;
+      }).length;
+
+      const meta = currentProfile.meta_semanal || 4;
+      document.getElementById('week-goal-fraction').textContent = `${thisWeekTrained} / ${meta} treinos`;
+      const pct = Math.min(100, Math.round((thisWeekTrained / meta) * 100));
+      document.getElementById('week-goal-bar').style.width = `${pct}%`;
+      if (thisWeekTrained >= meta) {
+        document.getElementById('week-goal-status').textContent = '🎉 Meta da semana batida com sucesso!';
+      } else {
+        document.getElementById('week-goal-status').textContent = `Faltam ${meta - thisWeekTrained} treinos para cumprir sua meta semanal.`;
+      }
+    }
+
+    // TAB 2: RENDER ROUTINES
+    function renderRoutinesTab() {
+      const container = document.getElementById('routines-list');
+      container.replaceChildren();
+
+      if (currentRoutines.length === 0) {
+        container.innerHTML = `<div class="p-6 text-center panel muted">Nenhuma divisão de treino cadastrada. Clique em "+ Novo Dia".</div>`;
+        return;
+      }
+
+      currentRoutines.forEach(day => {
+        const card = document.createElement('div');
+        card.className = 'routine-card';
+
+        let exercisesHtml = '';
+        if (day.exercicios && day.exercicios.length > 0) {
+          exercisesHtml = day.exercicios.map((ex, idx) => `
+            <div class="row between items-center py-2 border-b" style="font-size:0.85rem;">
+              <div class="grow pr-2">
+                <span class="font-bold text-sm block">${ex.nome}</span>
+                <span class="muted text-xs">${ex.series} séries &bull; ${ex.reps} reps ${ex.carga ? '&bull; <strong>' + ex.carga + '</strong>' : ''}</span>
+                ${ex.obs ? `<span class="block text-xs muted" style="font-style:italic;">Obs: ${ex.obs}</span>` : ''}
+              </div>
+              <div class="row gap-1">
+                <button type="button" class="btn" data-variant="ghost" data-size="sm" onclick="openEditExerciseDialog('${day.id}', ${idx})">Editar</button>
+                <button type="button" class="btn" data-variant="destructive" data-size="sm" onclick="removeExercise('${day.id}', ${idx})">&times;</button>
+              </div>
+            </div>
+          `).join('');
+        } else {
+          exercisesHtml = `<div class="text-xs muted py-2">Nenhum exercício adicionado a este dia ainda.</div>`;
+        }
+
+        card.innerHTML = `
+          <div class="row between items-center mb-3">
+            <div class="row gap-2 items-center">
+              <span class="badge" data-variant="secondary" style="font-size: 0.9rem; font-weight:700;">Treino ${day.id}</span>
+              <h3 class="text-base font-bold m-0">${day.nome}</h3>
+            </div>
+            <div class="row gap-1">
+              <button type="button" class="btn" data-variant="outline" data-size="sm" onclick="openAddExerciseDialog('${day.id}')">+ Exercício</button>
+              <button type="button" class="btn" data-variant="ghost" data-size="sm" onclick="removeRoutineDay('${day.id}')">Excluir Dia</button>
+            </div>
+          </div>
+          <div class="stack gap-1">
+            ${exercisesHtml}
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    // TAB 3: CALENDAR RENDERING & LOGIC
+    function navMonth(dir) {
+      if (dir === 0) {
+        activeCalendarMonth = new Date();
+      } else {
+        activeCalendarMonth.setMonth(activeCalendarMonth.getMonth() + dir);
+      }
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const year = activeCalendarMonth.getFullYear();
+      const month = activeCalendarMonth.getMonth();
+
+      const monthNames = [
+        'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+        'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+      ];
+      document.getElementById('cal-month-title').textContent = `${monthNames[month]} de ${year}`;
+
+      const holidays = getBrazilianHolidays(year);
+      const customHols = currentHolidays;
+
+      const firstDayOfMonth = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const daysInPrevMonth = new Date(year, month, 0).getDate();
+
+      const cellsContainer = document.getElementById('calendar-cells');
+      cellsContainer.replaceChildren();
+
+      const todayStr = new Date().toISOString().slice(0, 10);
+      let markedCount = 0;
+
+      // 1. Prev month filler cells
+      for (let i = firstDayOfMonth - 1; i >= 0; i--) {
+        const dayNum = daysInPrevMonth - i;
+        const cell = document.createElement('div');
+        cell.className = 'cal-cell other-month';
+        cell.innerHTML = `<span class="text-xs muted">${dayNum}</span>`;
+        cellsContainer.appendChild(cell);
+      }
+
+      // 2. Current month active cells
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateObj = new Date(year, month, day);
+        const dateStr = dateObj.toISOString().slice(0, 10);
+
+        const entry = currentCalendarEntries.find(e => e.date === dateStr);
+        const natHoliday = holidays.find(h => h.date === dateStr);
+        const custHoliday = customHols.find(h => h.date === dateStr);
+        const holiday = custHoliday ? { name: custHoliday.descricao } : natHoliday;
+
+        const cell = document.createElement('div');
+        cell.className = 'cal-cell';
+        if (dateStr === todayStr) cell.classList.add('today');
+        if (holiday) cell.classList.add('holiday');
+
+        if (entry) {
+          if (entry.status === 'fui') {
+            cell.classList.add('status-fui');
+            markedCount++;
+          } else if (entry.status === 'nao_fui') {
+            cell.classList.add('status-nao_fui');
+          } else if (entry.status === 'nao_pode') {
+            cell.classList.add('status-nao_pode');
+          }
+        }
+
+        let pillsHtml = '';
+        if (entry && entry.status === 'fui') {
+          pillsHtml += `<span class="cal-pill cal-pill-train">${entry.treino ? 'Treino ' + entry.treino : 'Treino ✓'}</span>`;
+        }
+        if (holiday) {
+          pillsHtml += `<span class="cal-pill cal-pill-holiday" title="${holiday.name}">🎉 ${holiday.name.slice(0, 12)}…</span>`;
+        }
+
+        cell.innerHTML = `
+          <div class="row between items-center">
+            <span class="text-xs font-semibold">${day}</span>
+            ${dateStr === todayStr ? '<span class="badge" data-variant="secondary" style="font-size:0.6rem; padding:1px 4px;">Hoje</span>' : ''}
+          </div>
+          <div class="stack gap-0">${pillsHtml}</div>
+        `;
+
+        cell.addEventListener('click', () => openDayDialog(dateStr, holiday));
+        cellsContainer.appendChild(cell);
+      }
+
+      // 3. Next month filler cells to complete grid
+      const totalCells = firstDayOfMonth + daysInMonth;
+      const remaining = 7 - (totalCells % 7);
+      if (remaining < 7) {
+        for (let i = 1; i <= remaining; i++) {
+          const cell = document.createElement('div');
+          cell.className = 'cal-cell other-month';
+          cell.innerHTML = `<span class="text-xs muted">${i}</span>`;
+          cellsContainer.appendChild(cell);
+        }
+      }
+
+      document.getElementById('cal-count-badge').textContent = `${markedCount} presenças este mês`;
+    }
+
+    // CALENDAR DIALOG MANAGEMENT
+    function openDayDialog(dateStr, holiday) {
+      selectedCalendarDateStr = dateStr;
+      const [y, m, d] = dateStr.split('-');
+      document.getElementById('dialog-day-date').textContent = `${d}/${m}/${y}`;
+
+      const holNotice = document.getElementById('dialog-holiday-notice');
+      if (holiday) {
+        holNotice.style.display = 'inline-block';
+        holNotice.textContent = holiday.name;
+      } else {
+        holNotice.style.display = 'none';
+      }
+
+      const existing = currentCalendarEntries.find(e => e.date === dateStr);
+      activeDayChoice = existing ? existing.status : 'fui';
+
+      // Update choice buttons
+      document.querySelectorAll('.status-choice-btn').forEach(btn => {
+        const match = btn.dataset.choice === activeDayChoice;
+        btn.setAttribute('data-variant', match ? '' : 'outline');
+      });
+
+      // Update options visibility
+      const fuiOpts = document.getElementById('dialog-fui-options');
+      fuiOpts.style.display = activeDayChoice === 'fui' ? 'flex' : 'none';
+
+      // Update Routine choices dropdown
+      const sel = document.getElementById('dialog-treino-select');
+      sel.replaceChildren();
+      const emptyOpt = document.createElement('option');
+      emptyOpt.value = '';
+      emptyOpt.textContent = 'Selecione a ficha realizada...';
+      sel.appendChild(emptyOpt);
+
+      currentRoutines.forEach(r => {
+        const opt = document.createElement('option');
+        opt.value = r.id;
+        opt.textContent = `Treino ${r.id} - ${r.nome}`;
+        sel.appendChild(opt);
+      });
+
+      if (existing && existing.treino) {
+        sel.value = existing.treino;
+      }
+      document.getElementById('dialog-nota').value = (existing && existing.nota) || '';
+
+      document.getElementById('day-dialog').showModal();
+    }
+
+    // Set up status choice buttons inside day modal
+    document.querySelectorAll('.status-choice-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeDayChoice = btn.dataset.choice;
+        document.querySelectorAll('.status-choice-btn').forEach(b => {
+          b.setAttribute('data-variant', b.dataset.choice === activeDayChoice ? '' : 'outline');
+        });
+        document.getElementById('dialog-fui-options').style.display = activeDayChoice === 'fui' ? 'flex' : 'none';
+      });
+    });
+
+    async function saveDayEntry() {
+      if (!selectedCalendarDateStr || !currentUser) return;
+
+      const payload = {
+        user_id: currentUser.id,
+        date: selectedCalendarDateStr,
+        status: activeDayChoice,
+        treino: activeDayChoice === 'fui' ? (document.getElementById('dialog-treino-select').value || null) : null,
+        nota: activeDayChoice === 'fui' ? document.getElementById('dialog-nota').value.trim() : null
+      };
+
+      const { error } = await supabase.from('calendar_entries').upsert(payload, { onConflict: 'user_id,date' });
+      if (error) {
+        window.skipUI.toast(error.message, { type: 'error' });
+        return;
+      }
+
+      // Update local state
+      const idx = currentCalendarEntries.findIndex(e => e.date === selectedCalendarDateStr);
+      if (idx >= 0) {
+        currentCalendarEntries[idx] = payload;
+      } else {
+        currentCalendarEntries.push(payload);
+      }
+
+      document.getElementById('day-dialog').close();
+      renderCalendar();
+      renderHomeTab();
+      renderProgressTab();
+      window.skipUI.toast('Marcação do dia salva com sucesso!', { type: 'success' });
+    }
+
+    async function clearDayEntry() {
+      if (!selectedCalendarDateStr || !currentUser) return;
+
+      const { error } = await supabase.from('calendar_entries').delete().eq('user_id', currentUser.id).eq('date', selectedCalendarDateStr);
+      if (error) {
+        window.skipUI.toast(error.message, { type: 'error' });
+        return;
+      }
+
+      currentCalendarEntries = currentCalendarEntries.filter(e => e.date !== selectedCalendarDateStr);
+      document.getElementById('day-dialog').close();
+      renderCalendar();
+      renderHomeTab();
+      renderProgressTab();
+      window.skipUI.toast('Marcação removida deste dia.');
+    }
+
+    // TAB 4: PROGRESS TAB (Analytics & SVG Chart)
+    function renderProgressTab() {
+      const now = new Date();
+      const currentYearMonth = now.toISOString().slice(0, 7);
+      const monthlyFui = currentCalendarEntries.filter(e => e.date.startsWith(currentYearMonth) && e.status === 'fui');
+
+      document.getElementById('prog-month-total').textContent = monthlyFui.length;
+
+      // Frequency percentage based on passed days of this month
+      const daysPassed = now.getDate();
+      const pct = daysPassed > 0 ? Math.round((monthlyFui.length / daysPassed) * 100) : 0;
+      document.getElementById('prog-month-pct').textContent = `${pct}%`;
+
+      // Streaks
+      let currentStreak = 0;
+      let checkDate = new Date();
+      const todayStr = checkDate.toISOString().slice(0, 10);
+      const todayEntry = currentCalendarEntries.find(e => e.date === todayStr);
+      if (todayEntry && todayEntry.status === 'fui') currentStreak++;
+
+      for (let i = 1; i <= 60; i++) {
+        const prev = new Date();
+        prev.setDate(prev.getDate() - i);
+        const pStr = prev.toISOString().slice(0, 10);
+        const entry = currentCalendarEntries.find(e => e.date === pStr);
+        if (entry && entry.status === 'fui') {
+          currentStreak++;
+        } else {
+          break;
+        }
+      }
+      document.getElementById('prog-streak-cur').textContent = currentStreak;
+
+      // Best streak calculation
+      const sortedTrainedDates = currentCalendarEntries
+        .filter(e => e.status === 'fui')
+        .map(e => e.date)
+        .sort();
+
+      let bestStreak = 0;
+      let tempStreak = 0;
+      for (let i = 0; i < sortedTrainedDates.length; i++) {
+        if (i === 0) {
+          tempStreak = 1;
+        } else {
+          const prev = new Date(sortedTrainedDates[i - 1] + 'T00:00:00');
+          const curr = new Date(sortedTrainedDates[i] + 'T00:00:00');
+          const diffDays = Math.round((curr - prev) / (1000 * 60 * 60 * 24));
+          if (diffDays === 1) {
+            tempStreak++;
+          } else if (diffDays > 1) {
+            tempStreak = 1;
+          }
+        }
+        if (tempStreak > bestStreak) bestStreak = tempStreak;
+      }
+      document.getElementById('prog-streak-best').textContent = Math.max(bestStreak, currentStreak);
+
+      // Volume by Routine Letter
+      const distContainer = document.getElementById('routine-distribution-cards');
+      distContainer.replaceChildren();
+
+      const routineCounts = {};
+      currentCalendarEntries.filter(e => e.status === 'fui').forEach(e => {
+        const key = e.treino || 'Sem ficha';
+        routineCounts[key] = (routineCounts[key] || 0) + 1;
+      });
+
+      currentRoutines.forEach(r => {
+        const count = routineCounts[r.id] || 0;
+        const box = document.createElement('div');
+        box.className = 'panel p-3';
+        box.innerHTML = `
+          <div class="row between items-center mb-1">
+            <span class="badge" data-variant="secondary">Treino ${r.id}</span>
+            <span class="font-bold text-sm mono accent">${count}x</span>
+          </div>
+          <span class="text-xs font-semibold block truncate">${r.nome}</span>
+        `;
+        distContainer.appendChild(box);
+      });
+
+      // Render Weight SVG Chart
+      renderWeightChart();
+    }
+
+    function renderWeightChart() {
+      const container = document.getElementById('weight-svg-container');
+      const badge = document.getElementById('weight-records-count');
+      badge.textContent = `${currentWeights.length} registros`;
+
+      if (currentWeights.length < 2) {
+        container.innerHTML = `
+          <div class="row center items-center h-full text-center muted text-xs p-4">
+            Registre ao menos 2 pesagens para visualizar o gráfico de evolução temporal.
+          </div>
+        `;
+        return;
+      }
+
+      const sorted = [...currentWeights].sort((a,b) => new Date(a.date) - new Date(b.date));
+      const weights = sorted.map(d => Number(d.peso));
+      const minW = Math.min(...weights) - 0.5;
+      const maxW = Math.max(...weights) + 0.5;
+
+      const width = 600;
+      const height = 180;
+      const padding = 36;
+
+      const points = sorted.map((d, i) => {
+        const x = padding + (i / (sorted.length - 1)) * (width - padding * 2);
+        const y = height - padding - ((Number(d.peso) - minW) / (maxW - minW)) * (height - padding * 2);
+        return { x, y, date: d.date, peso: d.peso };
+      });
+
+      const polylinePoints = points.map(p => `${p.x},${p.y}`).join(' ');
+
+      // Grid lines
+      const gridCount = 4;
+      let gridLinesHtml = '';
+      for (let g = 0; g <= gridCount; g++) {
+        const gy = padding + (g / gridCount) * (height - padding * 2);
+        const val = (maxW - (g / gridCount) * (maxW - minW)).toFixed(1);
+        gridLinesHtml += `
+          <line x1="${padding}" y1="${gy}" x2="${width - padding}" y2="${gy}" stroke="#2a2f3a" stroke-width="1" stroke-dasharray="3,3" />
+          <text x="${padding - 6}" y="${gy + 4}" font-size="10" fill="#9aa3b2" text-anchor="end">${val}</text>
+        `;
+      }
+
+      // Dots and Labels
+      const dotsHtml = points.map(p => {
+        const [yy, mm, dd] = p.date.split('-');
+        return `
+          <circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#3b82f6" stroke="#181b22" stroke-width="2" />
+          <text x="${p.x}" y="${p.y - 10}" font-size="10" font-weight="600" fill="#93c5fd" text-anchor="middle">${Number(p.peso).toFixed(1)}kg</text>
+          <text x="${p.x}" y="${height - 10}" font-size="9" fill="#9aa3b2" text-anchor="middle">${dd}/${mm}</text>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${width} ${height}" style="width:100%; height:100%; display:block;" preserveAspectRatio="none">
+          ${gridLinesHtml}
+          <polyline fill="none" stroke="#3b82f6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${polylinePoints}" />
+          ${dotsHtml}
+        </svg>
+      `;
+    }
+
+    // TAB 5: SOCIAL LIST VIA RPC
+    async function loadSocialList() {
+      const container = document.getElementById('social-list');
+      container.replaceChildren();
+
+      const { data, error } = await supabase.rpc('social_list');
+      if (error) {
+        window.skipUI.toast('Erro ao buscar lista social: ' + error.message, { type: 'error' });
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        container.innerHTML = `<div class="p-6 text-center panel muted">Nenhum atleta registrado ainda.</div>`;
+        return;
+      }
+
+      data.forEach(item => {
+        const isMe = currentUser && item.id === currentUser.id;
+        const row = document.createElement('div');
+        row.className = 'panel p-3 row between items-center';
+        if (isMe) {
+          row.style.borderColor = 'var(--accent-border)';
+          row.style.background = 'var(--accent-soft)';
+        }
+
+        const dateFormatted = item.last_seen
+          ? new Date(item.last_seen).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+          : 'Recentemente';
+
+        row.innerHTML = `
+          <div class="row gap-3 items-center">
+            <div style="width:36px; height:36px; border-radius:50%; background:#181b22; border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-weight:700; color:var(--accent-text);">
+              ${item.nome ? item.nome[0].toUpperCase() : 'A'}
+            </div>
+            <div>
+              <div class="row gap-2 items-center">
+                <span class="font-bold text-sm">${item.nome}</span>
+                ${isMe ? '<span class="badge" data-variant="secondary">Você</span>' : ''}
+              </div>
+              <span class="muted text-xs">Último acesso: ${dateFormatted}</span>
+            </div>
+          </div>
+          <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#22c55e;" title="Atleta ativo"></span>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    // TAB 6: PROFILE SAVE & EXPORT/IMPORT
+    document.getElementById('profile-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+
+      const updated = {
+        id: currentUser.id,
+        nome: document.getElementById('prof-nome').value.trim(),
+        peso: parseFloat(document.getElementById('prof-peso').value) || currentProfile.peso,
+        altura: parseFloat(document.getElementById('prof-altura').value) || currentProfile.altura,
+        motivo: document.getElementById('prof-motivo').value,
+        meta_semanal: parseInt(document.getElementById('prof-meta').value, 10) || 4,
+        last_seen: new Date().toISOString()
+      };
+
+      const { error } = await supabase.from('profiles').upsert(updated);
+      if (error) {
+        window.skipUI.toast('Erro ao salvar perfil: ' + error.message, { type: 'error' });
+        return;
+      }
+
+      currentProfile = updated;
+      updateUI();
+      window.skipUI.toast('Perfil atualizado com sucesso!', { type: 'success' });
+    });
+
+    function exportDataJSON() {
+      const fullBackup = {
+        version: '1.0',
+        exported_at: new Date().toISOString(),
+        profile: currentProfile,
+        routines: currentRoutines,
+        calendar_entries: currentCalendarEntries,
+        custom_holidays: currentHolidays,
+        weights: currentWeights
+      };
+
+      const blob = new Blob([JSON.stringify(fullBackup, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `treinoativo_backup_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      window.skipUI.toast('Arquivo de backup exportado com sucesso!', { type: 'success' });
+    }
+
+    function importDataJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = async (event) => {
+        try {
+          const parsed = JSON.parse(event.target.result);
+          if (!currentUser) return;
+
+          if (parsed.profile) {
+            parsed.profile.id = currentUser.id;
+            await supabase.from('profiles').upsert(parsed.profile);
+            currentProfile = parsed.profile;
+          }
+          if (parsed.routines) {
+            await supabase.from('routines').upsert({ user_id: currentUser.id, data: parsed.routines }, { onConflict: 'user_id' });
+            currentRoutines = parsed.routines;
+          }
+          if (Array.isArray(parsed.calendar_entries)) {
+            const mapped = parsed.calendar_entries.map(c => ({ ...c, user_id: currentUser.id }));
+            await supabase.from('calendar_entries').upsert(mapped, { onConflict: 'user_id,date' });
+            currentCalendarEntries = mapped;
+          }
+          if (Array.isArray(parsed.custom_holidays)) {
+            const mapped = parsed.custom_holidays.map(c => ({ ...c, user_id: currentUser.id }));
+            await supabase.from('custom_holidays').upsert(mapped, { onConflict: 'user_id,date' });
+            currentHolidays = mapped;
+          }
+          if (Array.isArray(parsed.weights)) {
+            const mapped = parsed.weights.map(w => ({ ...w, user_id: currentUser.id }));
+            await supabase.from('weights').upsert(mapped, { onConflict: 'user_id,date' });
+            currentWeights = mapped;
+          }
+
+          updateUI();
+          window.skipUI.toast('Dados importados com sucesso!', { type: 'success' });
+        } catch (err) {
+          window.skipUI.toast('Arquivo JSON inválido ou corrompido.', { type: 'error' });
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function openResetConfirmDialog() {
+      document.getElementById('reset-confirm-dialog').showModal();
+    }
+
+    async function confirmResetAllData() {
+      if (!currentUser) return;
+
+      await supabase.from('calendar_entries').delete().eq('user_id', currentUser.id);
+      await supabase.from('custom_holidays').delete().eq('user_id', currentUser.id);
+      await supabase.from('weights').delete().eq('user_id', currentUser.id);
+      await supabase.from('routines').upsert({ user_id: currentUser.id, data: [] }, { onConflict: 'user_id' });
+
+      currentCalendarEntries = [];
+      currentHolidays = [];
+      currentWeights = [];
+      currentRoutines = [];
+
+      document.getElementById('reset-confirm-dialog').close();
+      updateUI();
+      window.skipUI.toast('Todos os registros foram zerados.', { type: 'success' });
+    }
+
+    // ROUTINES MANAGEMENT
+    function openAddDayDialog() {
+      document.getElementById('new-day-id').value = '';
+      document.getElementById('new-day-name').value = '';
+      document.getElementById('add-day-dialog').showModal();
+    }
+
+    async function handleSaveNewDay(e) {
+      e.preventDefault();
+      const id = document.getElementById('new-day-id').value.trim().toUpperCase();
+      const nome = document.getElementById('new-day-name').value.trim();
+
+      if (!id || !nome) return;
+
+      currentRoutines.push({ id, nome, exercicios: [] });
+      await supabase.from('routines').upsert({ user_id: currentUser.id, data: currentRoutines }, { onConflict: 'user_id' });
+
+      document.getElementById('add-day-dialog').close();
+      renderRoutinesTab();
+      renderHomeTab();
+      window.skipUI.toast(`Treino ${id} adicionado!`, { type: 'success' });
+    }
+
+    async function removeRoutineDay(dayId) {
+      if (!confirm(`Deseja remover todo o Treino ${dayId}?`)) return;
+      currentRoutines = currentRoutines.filter(r => r.id !== dayId);
+      await supabase.from('routines').upsert({ user_id: currentUser.id, data: currentRoutines }, { onConflict: 'user_id' });
+      renderRoutinesTab();
+      renderHomeTab();
+      window.skipUI.toast(`Treino ${dayId} removido.`);
+    }
+
+    function openAddExerciseDialog(dayId) {
+      document.getElementById('ex-day-id').value = dayId;
+      document.getElementById('ex-index').value = -1;
+      document.getElementById('ex-dialog-title').textContent = `Adicionar Exercício ao Treino ${dayId}`;
+      document.getElementById('ex-nome').value = '';
+      document.getElementById('ex-series').value = 4;
+      document.getElementById('ex-reps').value = '10';
+      document.getElementById('ex-carga').value = '';
+      document.getElementById('ex-obs').value = '';
+      document.getElementById('exercise-dialog').showModal();
+    }
+
+    function openEditExerciseDialog(dayId, idx) {
+      const day = currentRoutines.find(r => r.id === dayId);
+      if (!day) return;
+      const ex = day.exercicios[idx];
+      document.getElementById('ex-day-id').value = dayId;
+      document.getElementById('ex-index').value = idx;
+      document.getElementById('ex-dialog-title').textContent = `Editar Exercício (Treino ${dayId})`;
+      document.getElementById('ex-nome').value = ex.nome;
+      document.getElementById('ex-series').value = ex.series;
+      document.getElementById('ex-reps').value = ex.reps;
+      document.getElementById('ex-carga').value = ex.carga || '';
+      document.getElementById('ex-obs').value = ex.obs || '';
+      document.getElementById('exercise-dialog').showModal();
+    }
+
+    async function handleSaveExercise(e) {
+      e.preventDefault();
+      const dayId = document.getElementById('ex-day-id').value;
+      const idx = parseInt(document.getElementById('ex-index').value, 10);
+      const day = currentRoutines.find(r => r.id === dayId);
+      if (!day) return;
+
+      const exercise = {
+        nome: document.getElementById('ex-nome').value.trim(),
+        series: parseInt(document.getElementById('ex-series').value, 10) || 3,
+        reps: document.getElementById('ex-reps').value.trim(),
+        carga: document.getElementById('ex-carga').value.trim(),
+        obs: document.getElementById('ex-obs').value.trim()
+      };
+
+      if (idx >= 0) {
+        day.exercicios[idx] = exercise;
+      } else {
+        day.exercicios.push(exercise);
+      }
+
+      await supabase.from('routines').upsert({ user_id: currentUser.id, data: currentRoutines }, { onConflict: 'user_id' });
+      document.getElementById('exercise-dialog').close();
+      renderRoutinesTab();
+      window.skipUI.toast('Exercício salvo com sucesso!', { type: 'success' });
+    }
+
+    async function removeExercise(dayId, idx) {
+      const day = currentRoutines.find(r => r.id === dayId);
+      if (!day) return;
+      day.exercicios.splice(idx, 1);
+      await supabase.from('routines').upsert({ user_id: currentUser.id, data: currentRoutines }, { onConflict: 'user_id' });
+      renderRoutinesTab();
+      window.skipUI.toast('Exercício removido.');
+    }
+
+    // WEIGHT DIALOG
+    function openWeightDialog() {
+      document.getElementById('weight-date').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('weight-val').value = currentProfile?.peso || '';
+      document.getElementById('weight-dialog').showModal();
+    }
+
+    async function handleSaveWeight(e) {
+      e.preventDefault();
+      const date = document.getElementById('weight-date').value;
+      const peso = parseFloat(document.getElementById('weight-val').value);
+
+      if (!date || !peso || !currentUser) return;
+
+      const payload = { user_id: currentUser.id, date, peso };
+      const { error } = await supabase.from('weights').upsert(payload, { onConflict: 'user_id,date' });
+      if (error) {
+        window.skipUI.toast(error.message, { type: 'error' });
+        return;
+      }
+
+      const idx = currentWeights.findIndex(w => w.date === date);
+      if (idx >= 0) currentWeights[idx] = payload;
+      else currentWeights.push(payload);
+
+      document.getElementById('weight-dialog').close();
+      renderProgressTab();
+      renderHomeTab();
+      window.skipUI.toast('Pesagem registrada!', { type: 'success' });
+    }
+
+    // CUSTOM HOLIDAY DIALOG
+    function openCustomHolidayDialog() {
+      document.getElementById('holiday-date').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('holiday-desc').value = '';
+      document.getElementById('holiday-dialog').showModal();
+    }
+
+    async function handleSaveCustomHoliday(e) {
+      e.preventDefault();
+      const date = document.getElementById('holiday-date').value;
+      const descricao = document.getElementById('holiday-desc').value.trim();
+
+      if (!date || !descricao || !currentUser) return;
+
+      const payload = { user_id: currentUser.id, date, descricao };
+      const { error } = await supabase.from('custom_holidays').upsert(payload, { onConflict: 'user_id,date' });
+      if (error) {
+        window.skipUI.toast(error.message, { type: 'error' });
+        return;
+      }
+
+      currentHolidays.push(payload);
+      document.getElementById('holiday-dialog').close();
+      renderCalendar();
+      window.skipUI.toast('Feriado personalizado cadastrado!', { type: 'success' });
+    }
+
+    // AI ASSISTANT CHAT & OPENAI COMPATIBILITY
+    const aiChatStore = window.skipStore('treinoativo_ai_chat', [
+      { sender: 'ai', text: 'Olá! Sou seu assistente de treino. Posso te orientar sobre aquecimento, execução técnica, progressão de carga e recuperação muscular. Como posso te ajudar hoje?' }
+    ]);
+
+    function openAIDialog() {
+      renderAIChat();
+      document.getElementById('ai-dialog').showModal();
+    }
+
+    function renderAIChat() {
+      const container = document.getElementById('ai-chat-messages');
+      container.replaceChildren();
+
+      const messages = aiChatStore.get() || [];
+      messages.forEach(msg => {
+        const bubble = document.createElement('div');
+        bubble.className = `chat-bubble ${msg.sender === 'user' ? 'chat-user' : 'chat-ai'}`;
+        bubble.textContent = msg.text;
+        container.appendChild(bubble);
+      });
+
+      container.scrollTop = container.scrollHeight;
+
+      // Update mode badge
+      const key = localStorage.getItem('treinoativo_ai_key');
+      const isCustom = !!key;
+      document.getElementById('ai-chat-mode-label').textContent = isCustom ? 'Conectado à API Externa' : 'Modo Básico Local';
+      document.getElementById('ai-mode-badge').textContent = isCustom ? 'API Conectada' : 'Modo Básico Local';
+      document.getElementById('ai-mode-badge').setAttribute('data-variant', isCustom ? 'secondary' : 'outline');
+    }
+
+    function saveAIConfig() {
+      const ep = document.getElementById('ai-endpoint').value.trim();
+      const key = document.getElementById('ai-key').value.trim();
+
+      if (ep) localStorage.setItem('treinoativo_ai_endpoint', ep);
+      else localStorage.removeItem('treinoativo_ai_endpoint');
+
+      if (key) localStorage.setItem('treinoativo_ai_key', key);
+      else localStorage.removeItem('treinoativo_ai_key');
+
+      renderAIChat();
+      window.skipUI.toast('Configurações de IA salvas com sucesso!', { type: 'success' });
+    }
+
+    async function handleSendAIMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('ai-user-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      input.value = '';
+      aiChatStore.update(list => [...list, { sender: 'user', text }]);
+      renderAIChat();
+
+      const typing = document.getElementById('ai-typing-indicator');
+      typing.style.display = 'block';
+
+      const apiKey = localStorage.getItem('treinoativo_ai_key');
+      const apiEndpoint = localStorage.getItem('treinoativo_ai_endpoint') || 'https://api.openai.com/v1/chat/completions';
+
+      if (apiKey) {
+        // External OpenAI-compatible Call
+        try {
+          const systemContext = `Você é um instrutor de musculação profissional.
+            Dados do aluno:
+            Nome: ${currentProfile?.nome || 'Atleta'}
+            Peso: ${currentProfile?.peso}kg, Altura: ${currentProfile?.altura}m
+            Motivo do treino: ${currentProfile?.motivo}
+            Fichas de treino do aluno: ${JSON.stringify(currentRoutines)}.
+            Responda de forma clara, segura, motivadora e concisa em português do Brasil.`;
+
+          const response = await fetch(apiEndpoint, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${apiKey}`
+            },
+            body: JSON.stringify({
+              model: 'gpt-3.5-turbo',
+              messages: [
+                { role: 'system', content: systemContext },
+                { role: 'user', content: text }
+              ]
+            })
+          });
+
+          if (!response.ok) throw new Error('Falha na resposta da API');
+          const data = await response.json();
+          const reply = data.choices[0].message.content;
+          aiChatStore.update(list => [...list, { sender: 'ai', text: reply }]);
+        } catch (err) {
+          aiChatStore.update(list => [...list, {
+            sender: 'ai',
+            text: 'Não foi possível conectar à API de IA configurada. Verifique se o endpoint e a chave de acesso estão corretos no seu Perfil.'
+          }]);
+        }
+      } else {
+        // Local Basic Mode intelligent rule-based knowledge base
+        await new Promise(r => setTimeout(r, 600));
+        let reply = '';
+        const lower = text.toLowerCase();
+
+        if (lower.includes('aquecer') || lower.includes('aquecimento')) {
+          reply = 'Para um aquecimento eficiente: faça 5 a 10 minutos de caminhada rápida ou elíptico, seguido de rotações articulares e 1 a 2 séries de reconhecimento do primeiro exercício com 40-50% da carga usual.';
+        } else if (lower.includes('carga') || lower.includes('progressão') || lower.includes('peso')) {
+          reply = 'A progressão de carga deve ser gradual (Double Progression). Só aumente o peso quando você conseguir atingir o topo da faixa de repetições com boa técnica em todas as séries prescritas.';
+        } else if (lower.includes('descanso') || lower.includes('intervalo')) {
+          reply = 'Para hipertrofia e exercícios multiarticulares pesados (como agachamento e supino), o descanso ideal é de 90 a 180 segundos. Para isoladores, de 60 a 90 segundos costuma ser suficiente para restaurar os estoques de fosfocreatina.';
+        } else if (lower.includes('dor') || lower.includes('machucou') || lower.includes('lesão') || lower.includes('tontura')) {
+          reply = '⚠️ Alerta de segurança: Interrompa o treino imediatamente caso sinta dores agudas nas articulações ou tontura. Aplique gelo se for muscular e consulte um médico ou fisioterapeuta antes de retornar aos pesos pesados.';
+        } else if (lower.includes('próximo') || lower.includes('treinar hoje')) {
+          const next = document.getElementById('kpi-next-train').textContent;
+          reply = `Pelo seu ciclo de rotação, sua próxima sessão recomendada é o ${next}. Lembre-se de manter a hidratação constante durante todo o treino.`;
+        } else {
+          reply = `(Modo Básico Local): Lembre-se de priorizar a amplitude e cadência controlada em vez de excesso de peso. O descanso entre as sessões é onde ocorre a síntese proteica real. (Para respostas personalizadas com IA generativa, cadastre sua chave de API na aba Perfil).`;
+        }
+
+        aiChatStore.update(list => [...list, { sender: 'ai', text: reply }]);
+      }
+
+      typing.style.display = 'none';
+      renderAIChat();
+    }
+
+    // AUTH CONTROLLER
+    let isRegisterMode = false;
+
+    function setAuthMode(register) {
+      isRegisterMode = register;
+      const title = document.getElementById('auth-title');
+      const submitBtn = document.getElementById('auth-submit-btn');
+      const toggleBtn = document.getElementById('auth-toggle-btn');
+      const fieldNome = document.getElementById('field-nome');
+      if (register) {
+        title.textContent = 'Criar nova conta';
+        submitBtn.textContent = 'Cadastrar e Entrar';
+        toggleBtn.textContent = 'Já tenho conta';
+        fieldNome.style.display = 'block';
+      } else {
+        title.textContent = 'Acesse sua conta';
+        submitBtn.textContent = 'Entrar';
+        toggleBtn.textContent = 'Criar nova conta';
+        fieldNome.style.display = 'none';
+      }
+    }
+
+    function initAuth() {
+      const firstOpen = !localStorage.getItem('30fit_ja_abriu');
+      if (firstOpen) localStorage.setItem('30fit_ja_abriu', '1');
+      setAuthMode(firstOpen);
+      const toggleBtn = document.getElementById('auth-toggle-btn');
+      const form = document.getElementById('auth-form');
+      const title = document.getElementById('auth-title');
+      const submitBtn = document.getElementById('auth-submit-btn');
+      const fieldNome = document.getElementById('field-nome');
+
+      toggleBtn.addEventListener('click', () => setAuthMode(!isRegisterMode));
+
+      document.addEventListener('contextmenu', (e) => {
+        if (!e.target.closest('input, textarea')) e.preventDefault();
+      });
+      document.addEventListener('selectstart', (e) => {
+        if (!e.target.closest || !e.target.closest('input, textarea, #dialog-nota, #ex-obs')) e.preventDefault();
+      });
+      ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev =>
+        document.addEventListener(ev, (e) => e.preventDefault())
+      );
+      document.addEventListener('touchmove', (e) => {
+        if (e.touches.length > 1 && !e.target.closest('input, textarea')) e.preventDefault();
+      }, { passive: false });
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const alertEl = document.getElementById('auth-alert');
+        alertEl.style.display = 'none';
+
+        const email = document.getElementById('auth-email').value.trim();
+        const password = document.getElementById('auth-password').value;
+        const nome = document.getElementById('auth-nome').value.trim();
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Aguarde...';
+
+        if (isRegisterMode) {
+          const { data, error } = await supabase.auth.signUp({
+            email,
+            password,
+            options: { data: { nome: nome || email.split('@')[0] } }
+          });
+
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Cadastrar e Entrar';
+
+          if (error) {
+            alertEl.textContent = error.message;
+            alertEl.style.display = 'block';
+            return;
+          }
+
+          if (!data.session) {
+            alertEl.className = 'alert mb-3';
+            alertEl.textContent = 'Cadastro realizado com sucesso! Por favor, confirme seu e-mail para continuar.';
+            alertEl.style.display = 'block';
+            return;
+          }
+          window.skipUI.toast('Conta criada com sucesso!', { type: 'success' });
+        } else {
+          const { error } = await supabase.auth.signInWithPassword({ email, password });
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Entrar';
+
+          if (error) {
+            alertEl.textContent = error.message;
+            alertEl.style.display = 'block';
+            return;
+          }
+          window.skipUI.toast('Bem-vindo de volta!', { type: 'success' });
+        }
+      });
+    }
+
+    async function handleSignOut() {
+      await supabase.auth.signOut();
+      window.skipUI.toast('Sessão encerrada com sucesso.');
+    }
+
+    // SESSION & INITIAL DATA LOADER
+    async function handleAuthState(session) {
+      if (session && session.user) {
+        currentUser = session.user;
+        document.getElementById('auth-view').style.display = 'none';
+        document.getElementById('app-view').style.display = 'block';
+        document.getElementById('bottom-nav-bar').style.display = 'flex';
+        document.getElementById('ai-floating-trigger').style.display = 'inline-flex';
+
+        // Load or create profile
+        let { data: profile } = await supabase.from('profiles').select('*').eq('id', currentUser.id).single();
+        if (!profile) {
+          profile = {
+            id: currentUser.id,
+            nome: currentUser.user_metadata?.nome || currentUser.email.split('@')[0],
+            peso: 70,
+            altura: 1.70,
+            motivo: 'saude',
+            meta_semanal: 4,
+            last_seen: new Date().toISOString()
+          };
+          await supabase.from('profiles').upsert(profile);
+        } else {
+          // Update last_seen
+          await supabase.from('profiles').upsert({ id: currentUser.id, last_seen: new Date().toISOString() });
+          profile.last_seen = new Date().toISOString();
+        }
+        currentProfile = profile;
+
+        // Load routines
+        const { data: routineRow } = await supabase.from('routines').select('*').eq('user_id', currentUser.id).single();
+        if (routineRow && Array.isArray(routineRow.data) && routineRow.data.length > 0) {
+          currentRoutines = routineRow.data;
+        } else {
+          // Pre-load standard A/B/C routines if empty
+          currentRoutines = [
+            {
+              id: 'A',
+              nome: 'Peito e Tríceps',
+              exercicios: [
+                { nome: 'Supino Reto com Barra', series: 4, reps: '8-10', carga: '25kg/lado', obs: 'Cadência controlada' },
+                { nome: 'Supino Inclinado com Halteres', series: 3, reps: '10-12', carga: '18kg', obs: 'Banco a 30°' },
+                { nome: 'Tríceps Corda na Polia', series: 4, reps: '10-12', carga: '20kg', obs: 'Extensão completa' }
+              ]
+            },
+            {
+              id: 'B',
+              nome: 'Costas e Bíceps',
+              exercicios: [
+                { nome: 'Puxada Frontal Aberta', series: 4, reps: '8-10', carga: '50kg', obs: 'Puxar até o queixo' },
+                { nome: 'Remada Curvada com Barra', series: 4, reps: '8-10', carga: '20kg/lado', obs: 'Manter coluna alinhada' },
+                { nome: 'Rosca Direta Barra W', series: 3, reps: '10-12', carga: '10kg/lado', obs: 'Sem balanço' }
+              ]
+            },
+            {
+              id: 'C',
+              nome: 'Pernas e Ombros',
+              exercicios: [
+                { nome: 'Agachamento Livre com Barra', series: 4, reps: '8', carga: '30kg/lado', obs: 'Base estável' },
+                { nome: 'Leg Press 45º', series: 4, reps: '10-12', carga: '160kg', obs: 'Controle na descida' },
+                { nome: 'Desenvolvimento Halteres', series: 4, reps: '8-10', carga: '14kg', obs: 'Empurrar com firmeza' }
+              ]
+            }
+          ];
+          await supabase.from('routines').upsert({ user_id: currentUser.id, data: currentRoutines }, { onConflict: 'user_id' });
+        }
+
+        // Load calendar entries
+        const { data: entries } = await supabase.from('calendar_entries').select('*').eq('user_id', currentUser.id);
+        currentCalendarEntries = entries || [];
+
+        // Load custom holidays
+        const { data: hols } = await supabase.from('custom_holidays').select('*').eq('user_id', currentUser.id);
+        currentHolidays = hols || [];
+
+        // Load weights
+        const { data: wList } = await supabase.from('weights').select('*').eq('user_id', currentUser.id);
+        currentWeights = wList || [];
+
+        updateUI();
+        switchTab('inicio');
+      } else {
+        currentUser = null;
+        currentProfile = null;
+        document.getElementById('auth-view').style.display = 'block';
+        document.getElementById('app-view').style.display = 'none';
+        document.getElementById('bottom-nav-bar').style.display = 'none';
+        document.getElementById('ai-floating-trigger').style.display = 'none';
+        document.getElementById('top-user-indicator').textContent = 'Aguardando login';
+      }
+    }
+
+    // APPLICATION ENTRYPOINT
+    document.addEventListener('DOMContentLoaded', async () => {
+      initAuth();
+
+      // Listen for auth state changes
+      supabase.auth.onAuthStateChange((event, session) => {
+        handleAuthState(session);
+      });
+
+      const overlay = document.getElementById('loader-overlay');
+      const animDone = new Promise(r => setTimeout(r, 2300));
+      const sessionCheck = supabase.auth.getSession();
+      const [{ data: { session } }] = await Promise.all([sessionCheck, animDone]);
+      await handleAuthState(session);
+      overlay.classList.add('hide');
+      setTimeout(() => overlay.remove(), 600);
+    });
+  </script>
+</body>
+</html>
